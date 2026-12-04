@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Bed Remote</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#111; color:#eee; margin:0; padding:16px; user-select:none; -webkit-user-select:none; }
+  h1 { font-size:20px; margin:0 0 12px; }
+  #status { font-size:14px; color:#aaa; margin-bottom:16px; min-height:1.2em; }
+  button { width:100%; font-size:20px; padding:22px; margin:6px 0; border:0; border-radius:12px; background:#2a2f3a; color:#fff; touch-action:none; }
+  button:active, button.held { background:#3d6df2; }
+  #connect { background:#1f7a4d; }
+  .row { display:flex; gap:10px; } .row button { flex:1; }
+  .note { font-size:12px; color:#888; margin-top:12px; }
+</style>
+</head>
+<body>
+<h1>Bed Remote</h1>
+<div id="status">Not connected</div>
+<button id="connect">Connect to bed</button>
+
+<div class="row">
+  <button class="hold" data-cmd="00000001">Head up</button>
+  <button class="hold" data-cmd="00000002">Head down</button>
+</div>
+<div class="row">
+  <button class="hold" data-cmd="00000004">Foot up</button>
+  <button class="hold" data-cmd="00000008">Foot down</button>
+</div>
+<button id="stop">STOP</button>
+
+<p class="note">Hold a button to move; release to stop. Only "Head up" is confirmed. The others are educated guesses: test each with short presses.</p>
+
+<script>
+const SERVICE = '62741523-52f9-8864-b1ab-3b3a8d65950b';
+const WRITE_CHAR = '62741525-52f9-8864-b1ab-3b3a8d65950b';
+const REPEAT_MS = 100;        // official app repeats every 100 ms
+const MAX_HOLD_MS = 30000;    // safety: never run longer than 30 s
+
+let ch = null, timer = null, safety = null, busy = false;
+const statusEl = document.getElementById('status');
+const setStatus = t => statusEl.textContent = t;
+
+// 14-byte Okin CST frame: 0C 02 + 4-byte command + 8 zero bytes
+function frame(cmdHex) {
+  const b = new Uint8Array(14);
+  b[0] = 0x0C; b[1] = 0x02;
+  for (let i = 0; i < 4; i++) b[2 + i] = parseInt(cmdHex.substr(i * 2, 2), 16);
+  return b;
+}
+
+async function send(bytes) {
+  if (!ch || busy) return;          // skip if the previous write hasn't finished
+  busy = true;
+  try { await ch.writeValue(bytes); }
+  catch (e) { setStatus('Write failed: ' + e.message); }
+  finally { busy = false; }
+}
+
+async function stopMoving() {
+  clearInterval(timer); clearTimeout(safety); timer = null;
+  document.querySelectorAll('.held').forEach(b => b.classList.remove('held'));
+  const stop = frame('00000000');
+  for (let i = 0; i < 2; i++) {     // app sends stop twice
+    while (busy) await new Promise(r => setTimeout(r, 10));
+    await send(stop);
+  }
+}
+
+function startMoving(btn) {
+  if (!ch) { setStatus('Connect first'); return; }
+  stopMoving().then(() => {
+    btn.classList.add('held');
+    const f = frame(btn.dataset.cmd);
+    send(f);
+    timer = setInterval(() => send(f), REPEAT_MS);
+    safety = setTimeout(stopMoving, MAX_HOLD_MS);
+  });
+}
+
+document.getElementById('connect').onclick = async () => {
+  try {
+    setStatus('Pick your OKIN bed...');
+    const dev = await navigator.bluetooth.requestDevice({
+      filters: [{ namePrefix: 'OKIN' }], optionalServices: [SERVICE]
+    });
+    dev.addEventListener('gattserverdisconnected', () => { ch = null; stopMoving(); setStatus('Disconnected'); });
+    setStatus('Connecting to ' + dev.name + '...');
+    const server = await dev.gatt.connect();
+    const svc = await server.getPrimaryService(SERVICE);
+    ch = await svc.getCharacteristic(WRITE_CHAR);
+    setStatus('Connected: ' + dev.name);
+  } catch (e) { setStatus('Error: ' + e.message); }
+};
+
+document.querySelectorAll('.hold').forEach(btn => {
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); startMoving(btn); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
+    btn.addEventListener(ev, () => { if (btn.classList.contains('held')) stopMoving(); }));
+});
+document.getElementById('stop').onclick = stopMoving;
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopMoving(); });
+</script>
+</body>
+</html>

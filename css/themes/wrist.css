@@ -21,5 +21,8 @@
   .nav button { background: #3e3d2c; color: #a7a68a; font-weight: 400; font-size: 1.2rem; border-radius: 6px; box-shadow: inset 0 -3px 0 #2a2a1e; }
   .nav button.active { background: #031504; color: #36ff5a; text-shadow: 0 0 5px #36ff5a; box-shadow: inset 0 0 0 2px #36ff5a; }
   fieldset, .card { background: rgba(3,21,4,.6); border: 1px solid #1f8f33; border-radius: 0; }
+  .modal { background: radial-gradient(ellipse at center, #0c3a10, #031504 80%); border: 2px solid #36ff5a; border-radius: 18px / 24px; text-shadow: 0 0 5px #36ff5a; box-shadow: 0 0 0 6px #3e3d2c; }
+  .modal-body { color: #1fae3f; } .modal .pbtn { background: transparent; color: #36ff5a; border: 0; border-radius: 0; text-align: left; font-weight: 400; font-size: 1.1rem; }
+  .modal .pbtn::before { content: '> '; } .modal .pbtn.primary { background: #36ff5a; color: #031504; text-shadow: none; }
 }
 @keyframes wflash { 50% { background: #36ff5a; color: #031504; } }

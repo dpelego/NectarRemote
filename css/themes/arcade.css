@@ -18,5 +18,9 @@
   .nav button { font-family: "Press Start 2P", monospace; font-size: .55rem; font-weight: 400; color: #9a9ab0; }
   .nav button.active { color: #ffcf33; box-shadow: none; animation: insertcoin 1s steps(1) infinite; }
   fieldset, .card { background: #17171f; border: 2px solid #33334a; }
+  .modal { background: #0c0c12; border: 3px solid #ffcf33; border-radius: 10px; box-shadow: 0 0 24px rgba(255,170,40,.5); }
+  .modal-title { color: #ffcf33; font-weight: 400; text-align: center; } .modal-body { text-align: center; }
+  .modal .pbtn { border-radius: 999px; border: 0; background: #2c7be5; color: #fff; box-shadow: 0 4px 0 #134a8f; font-weight: 400; }
+  .modal .pbtn.primary { background: #19a974; box-shadow: 0 4px 0 #0b5c3d; }
 }
 @keyframes insertcoin { 50% { opacity: .35; } }

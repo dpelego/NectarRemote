@@ -19,4 +19,8 @@
   .nav button.active { background: #6a6672; color: #e9e6ee; box-shadow: 0 2px 0 #3a3845; }
   fieldset, .card { background: #9bbc0f; border: 3px solid #0f380f; border-radius: 0; font-size: .7rem; line-height: 1.6; }
   input, select, textarea { font-family: inherit; }
+  .modal { background: #9bbc0f; border: 4px solid #0f380f; border-radius: 0; box-shadow: 6px 6px 0 #306230; color: #0f380f; font-size: .8rem; line-height: 1.7; }
+  .modal-body { color: #306230; }
+  .modal .pbtn { background: #8bac0f; color: #0f380f; border: 0; border-radius: 0; box-shadow: 0 0 0 3px #0f380f; }
+  .modal .pbtn.primary { background: #0f380f; color: #9bbc0f; }
 }

@@ -190,3 +190,6 @@ debug-log { display: block; height: 16rem; overflow: auto; background: var(--inp
 .modal-actions { display: flex; flex-direction: column; gap: .5rem; }
 .modal-actions .pbtn { width: 100%; }
 .modal-actions .primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+.note { font-size: .85rem; line-height: 1.45; padding: .7rem .8rem; border-radius: 8px; border: 1px solid var(--warn); color: var(--text); background: color-mix(in srgb, var(--warn) 12%, transparent); }
+.note code { font-size: .8rem; }

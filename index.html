@@ -117,7 +117,12 @@
           <li>If Android shows a pairing prompt, tap <b>Pair</b>.</li>
           <li>If connecting still fails: Android <b>Settings → Connected devices → Pair new device</b>, pick the OKIN bed right after a power cycle, then come back and tap Connect.</li>
         </ol>
-        <button id="pick">Pair / pick bed</button>
+        <button id="pick" class="pbtn">Pair / pick bed</button>
+        <div id="remember-note" class="note" hidden>
+          <b>This Chrome can't remember your bed yet</b>, so you pick it each time the app opens, and home-screen shortcuts ask for a tap first.
+          To fix it: open <code>chrome://flags</code>, enable <b>Use the new permissions backend for Web Bluetooth</b>
+          (also try <b>Experimental Web Platform features</b> if that alone isn't enough), then relaunch Chrome.
+        </div>
       </fieldset>
     </div>
 

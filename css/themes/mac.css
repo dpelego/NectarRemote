@@ -20,4 +20,9 @@
   .nav button { color: #000; font-weight: 700; font-size: .85rem; }
   .nav button.active { background: #333; color: #fff; box-shadow: none; }
   fieldset, .card { background: #eee; border: 1px solid #000; border-radius: 0; box-shadow: 1px 1px 0 #000; }
+  .modal { border: 2px solid #000; border-radius: 0; background: #ddd; box-shadow: 4px 4px 0 rgba(0,0,0,.4); outline: 1px solid #000; outline-offset: -7px; padding: 1.4rem; }
+  .modal-title { text-align: left; } .modal-body { color: #000; }
+  .modal-actions { flex-direction: row; justify-content: flex-end; flex-wrap: wrap; }
+  .modal .pbtn { width: auto; min-width: 5.5rem; border: 1px solid #000; border-radius: 7px; background: linear-gradient(#f4f4f4, #d4d4d4); color: #000; }
+  .modal .pbtn.primary { border-width: 3px; outline: 1px solid #000; outline-offset: 2px; background: linear-gradient(#f4f4f4, #d4d4d4); color: #000; }
 }

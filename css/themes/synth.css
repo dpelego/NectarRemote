@@ -16,4 +16,8 @@
   .nav { background: rgba(26,5,51,.85); border-top: 1px solid #ff3e9e; box-shadow: 0 -4px 18px rgba(255,62,158,.35); }
   .nav button { color: #c78bd0; font-size: .75rem; letter-spacing: .15em; }
   .nav button.active { color: #7df9ff; text-shadow: 0 0 8px #7df9ff; box-shadow: inset 0 3px 0 #7df9ff; }
+  .modal { background: rgba(26,5,51,.95); border: 2px solid #ff3e9e; border-radius: 6px; box-shadow: 0 0 24px #ff3e9e; }
+  .modal-title { color: #ff9de2; letter-spacing: .15em; text-shadow: 0 0 8px #ff3e9e; }
+  .modal .pbtn { background: transparent; border: 2px solid #7df9ff; color: #7df9ff; border-radius: 4px; box-shadow: 0 0 8px #7df9ff; }
+  .modal .pbtn.primary { background: #7df9ff; color: #1a0533; }
 }

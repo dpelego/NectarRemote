@@ -465,17 +465,26 @@ $('#tb-delete').addEventListener('click', async () => {
 });
 
 // ---------- boot ----------
+$('#remember-note').hidden = !navigator.bluetooth || !!navigator.bluetooth.getDevices;
 function renderAll(s) { applyLook(s); renderRemote(s); renderSettings(s); }
 settings.subscribe(renderAll);
 renderAll(settings.get());
 
-// Home-screen shortcut support: ?run=flat etc.
+// Home-screen shortcuts open ./?run=<button id>. If the bed reconnects silently the preset runs at once;
+// otherwise Chrome needs a tap before it may open the Bluetooth picker, so ask for one.
 const run = new URLSearchParams(location.search).get('run');
+if (run) history.replaceState(null, '', location.pathname);   // a reload shouldn't re-run it
 
 (async () => {
   const ok = await link.connect({ auto: true });   // remembered bed only; the picker needs a tap
-  if (run && byId[run]) {
-    if (ok) link.preset(run, byId[run].code);
-    else $('#status').textContent = `Connect, then tap ${byId[run].label}.`;
-  }
+  const b = run && byId[run];
+  if (!b) return;
+  if (ok) return link.preset(b.id, b.code);
+  const name = labelOf(settings.get(), b);
+  const go = await ask({
+    title: `Run ${name}?`,
+    body: 'Tap below to connect to the bed and start. Chrome only opens the Bluetooth picker after a tap.',
+    buttons: [{ label: `Connect and run ${name}`, value: true, kind: 'primary' }, { label: 'Not now', value: false }],
+  });
+  if (go && await link.connect()) link.preset(b.id, b.code);
 })();

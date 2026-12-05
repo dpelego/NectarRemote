@@ -50,6 +50,7 @@
 
   <section id="settings" hidden>
     <div class="settings-home">
+      <a class="card web-only" href="https://github.com/dpelego/NectarRemote/releases/latest/download/BedRemote.apk"><span class="card-icon">🤖</span><span class="card-text"><b>Get the Android app</b><small>Home-screen widget, no Chrome flags, pairs by itself</small></span></a>
       <button class="card install-card" id="install" hidden><span class="card-icon">📲</span><span class="card-text"><b>Install as an app</b><small>Home-screen icon, full screen, long-press shortcuts</small></span></button>
       <button class="card" data-page="appearance"><span class="card-icon">🎨</span><span class="card-text"><b>Appearance</b><small>Theme, button style, size</small></span></button>
       <button class="card" data-page="buttons"><span class="card-icon">🔘</span><span class="card-text"><b>Buttons</b><small>Labels, icons, show, hide and reorder</small></span></button>
@@ -130,7 +131,13 @@
       <h3>Pair a bed</h3>
       <fieldset>
         <p class="hint">Do this once per phone and bed, for example your wife's phone with her bed. Each base only talks to phones that are paired (bonded) with it, which is why your bed refused to connect at first.</p>
-        <ol class="hint">
+        <ol class="hint native-only">
+          <li>Unplug the bed for 30 seconds, then plug it back in. The base only accepts new phones for a minute or so after power-up.</li>
+          <li>Right away, tap <b>Add a bed</b> above → <b>Pair a new bed…</b> → <b>Search</b>, then tap your bed and accept Android's pairing prompt.</li>
+          <li>Two beds nearby? Only the one you just power-cycled will accept pairing.</li>
+        </ol>
+        <ol class="hint web-only">
+          <li>Easiest: install the <a href="https://github.com/dpelego/NectarRemote/releases/latest/download/BedRemote.apk">Android app</a>, which pairs by itself. Or, in Chrome:</li>
           <li>Install the free <b>nRF Connect</b> app (by Nordic Semiconductor). Android's own Bluetooth menu doesn't list these beds.</li>
           <li>Unplug the bed for 30 seconds, then plug it back in. The base only accepts new phones for a minute or so after power-up.</li>
           <li>Right away, in nRF Connect tap <b>Scan</b>, then <b>⋮</b> next to the bed (<b>OKIN-</b> plus six digits) → <b>Bond</b>. Accept the pairing prompt. It should now say <b>BONDED</b>.</li>
@@ -138,7 +145,7 @@
           <li>In nRF Connect, tap <b>Disconnect</b>. While nRF Connect is connected, the bed stays hidden from Chrome.</li>
           <li>Come back here, tap <b>Add a bed</b> above and choose the same <b>OKIN-…</b> name.</li>
         </ol>
-        <div id="remember-note" class="note" hidden>
+        <div id="remember-note" class="note web-only" hidden>
           <b>This Chrome can't remember your bed yet</b>, so you pick it each time the app opens, and home-screen shortcuts ask for a tap first.
           To fix it: open <code>chrome://flags</code>, enable <b>Use the new permissions backend for Web Bluetooth</b>
           (also try <b>Experimental Web Platform features</b> if that alone isn't enough), then relaunch Chrome.
@@ -258,6 +265,7 @@
   <div class="modal-actions"></div>
 </dialog>
 
+<script src="js/native-shim.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

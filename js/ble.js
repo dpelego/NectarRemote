@@ -108,7 +108,8 @@ export class BedLink extends EventTarget {
     if (!navigator.bluetooth.getDevices) { this.log('getDevices() not available; using picker'); return null; }
     const id = localStorage.getItem('bed.deviceId');
     const devices = await navigator.bluetooth.getDevices();
-    const dev = devices.find(d => d.id === id) || null;
+    // nothing remembered yet but only one bed allowed/paired → that's the one
+    const dev = devices.find(d => d.id === id) || (!id && devices.length === 1 ? devices[0] : null);
     this.log(dev ? `Remembered bed: ${this.nameOf(dev.id, dev.name)}` : 'No remembered bed');
     return dev;
   }

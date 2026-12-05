@@ -122,11 +122,11 @@
       <fieldset>
         <p class="hint">Do this once per phone and bed, for example your wife's phone with her bed. Each base only talks to phones that are paired (bonded) with it, which is why your bed refused to connect at first.</p>
         <ol class="hint">
+          <li>Install the free <b>nRF Connect</b> app (by Nordic Semiconductor). Android's own Bluetooth menu doesn't list these beds.</li>
           <li>Unplug the bed for 30 seconds, then plug it back in. The base only accepts new phones for a minute or so after power-up.</li>
-          <li>Right away, open Android <b>Settings → Connected devices → Pair new device</b> and tap the bed (<b>OKIN-</b> plus six digits). Accept the pairing prompt.</li>
+          <li>Right away, in nRF Connect tap <b>Scan</b>, then <b>⋮</b> next to the bed (<b>OKIN-</b> plus six digits) → <b>Bond</b>. Accept the pairing prompt. It should now say <b>BONDED</b>.</li>
+          <li>Two beds nearby? Bonding only works on the bed you just power-cycled, so if it fails, try the other OKIN name.</li>
           <li>Come back here, tap <b>Pair / pick bed</b> and choose the same <b>OKIN-…</b> name.</li>
-          <li>Two beds nearby? The one with the stronger signal is closer. Or power-cycle only the bed you want, since only that one will accept pairing.</li>
-          <li>If Android's list doesn't show the bed, pair with the free nRF Connect app instead (⋮ next to the bed → Bond), like you did for yours.</li>
         </ol>
         <button id="pick" class="pbtn">Pair / pick bed</button>
         <div id="remember-note" class="note" hidden>

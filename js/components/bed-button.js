@@ -1,5 +1,8 @@
-// <bed-button> : one remote button. Hold buttons run while pressed; presets fire on tap.
-// No shadow DOM on purpose, so themes can style it.
+// <bed-button> : one remote button. Emits:
+//   'bed-toggle'  (toggle mode tap on a movement button)
+//   'bed-start' / 'bed-end'  (hold mode press / release)
+//   'bed-preset'  (tap on a preset)
+// No shadow DOM, so themes can style it.
 import * as settings from '../settings.js';
 
 export class BedButton extends HTMLElement {
@@ -8,28 +11,28 @@ export class BedButton extends HTMLElement {
     this._ready = true;
     this.setAttribute('role', 'button');
     this.tabIndex = 0;
-    this.textContent = this.getAttribute('label');
+    if (!this.childElementCount) this.textContent = this.getAttribute('label');
 
     const buzz = ms => { if (settings.get().vibrate && navigator.vibrate) navigator.vibrate(ms); };
-    const fire = (name) => this.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { id: this.id } }));
+    const fire = name => this.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: { id: this.dataset.id } }));
+    const isPreset = () => this.getAttribute('kind') === 'preset';
+    const holdMode = () => settings.get().moveMode === 'hold';
 
-    if (this.getAttribute('kind') === 'hold') {
-      const end = () => {
-        if (!this.classList.contains('held')) return;
-        this.classList.remove('held');
-        fire('bed-release');
-      };
-      this.addEventListener('pointerdown', e => {
-        e.preventDefault();
-        this.setPointerCapture?.(e.pointerId);
-        this.classList.add('held');
-        buzz(20);
-        fire('bed-hold');
-      });
-      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => this.addEventListener(ev, end));
-    } else {
-      this.addEventListener('click', () => { buzz(30); fire('bed-preset'); });
-    }
+    this.addEventListener('pointerdown', e => {
+      if (isPreset() || !holdMode()) return;
+      e.preventDefault();
+      this.setPointerCapture?.(e.pointerId);
+      this._holding = true;
+      buzz(20);
+      fire('bed-start');
+    });
+    const end = () => { if (this._holding) { this._holding = false; fire('bed-end'); } };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => this.addEventListener(ev, end));
+
+    this.addEventListener('click', () => {
+      if (isPreset()) { buzz(30); fire('bed-preset'); return; }
+      if (!holdMode()) { buzz(25); fire('bed-toggle'); }
+    });
     this.addEventListener('contextmenu', e => e.preventDefault());
   }
 }

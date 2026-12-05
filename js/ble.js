@@ -1,4 +1,5 @@
 // Connection + command loop. Two modes: 'real' (Web Bluetooth) and 'demo' (fake bed).
+// Motion state is published as a 'motion' event: detail = null | { id, kind: 'move' | 'preset' }.
 import { SERVICE, WRITE_CHAR, REPEAT_MS, PRESET_MS, STOP, frame, toHex } from './commands.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -11,18 +12,18 @@ export class BedLink extends EventTarget {
     this.char = null;
     this.streamToken = 0;
     this.safetyTimer = null;
-    this.maxHoldMs = 30000;
+    this.presetTimer = null;
+    this.maxMoveMs = 20000;     // safety cut-off for a running movement
+    this.presetShowMs = 30000;  // how long a preset counts as "moving" (base finishes it on its own)
+    this.active = null;
     this.queue = Promise.resolve();
   }
 
-  get connected() { return this.mode === 'demo' ? this._demoConnected : !!this.char; }
+  get connected() { return this.mode === 'demo' ? !!this._demoConnected : !!this.char; }
 
-  log(msg, level = 'info') {
-    this.dispatchEvent(new CustomEvent('log', { detail: { msg, level, t: new Date() } }));
-  }
-  status(text) {
-    this.dispatchEvent(new CustomEvent('status', { detail: text }));
-  }
+  log(msg, level = 'info') { this.dispatchEvent(new CustomEvent('log', { detail: { msg, level, t: new Date() } })); }
+  status(text) { this.dispatchEvent(new CustomEvent('status', { detail: text })); }
+  _setActive(a) { this.active = a; this.dispatchEvent(new CustomEvent('motion', { detail: a })); }
 
   // ---------- connecting ----------
   async connect({ pick = false, auto = false } = {}) {
@@ -43,10 +44,7 @@ export class BedLink extends EventTarget {
       if (!dev && auto) { this.status('Not connected — tap Connect'); return false; }  // picker needs a tap
       if (!dev) {
         this.status('Pick your bed...');
-        dev = await navigator.bluetooth.requestDevice({
-          filters: [{ namePrefix: 'OKIN' }],
-          optionalServices: [SERVICE],
-        });
+        dev = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: 'OKIN' }], optionalServices: [SERVICE] });
       }
       return await this._connectDevice(dev);
     } catch (e) {
@@ -56,7 +54,6 @@ export class BedLink extends EventTarget {
     }
   }
 
-  // Reconnect without the picker if Chrome still holds permission for the bed.
   async _rememberedDevice() {
     if (!navigator.bluetooth.getDevices) { this.log('getDevices() not available; using picker'); return null; }
     const id = localStorage.getItem('bed.deviceId');
@@ -71,7 +68,7 @@ export class BedLink extends EventTarget {
     localStorage.setItem('bed.deviceId', dev.id);
     dev.addEventListener('gattserverdisconnected', () => {
       this.char = null;
-      this._stopStream();
+      this._halt();
       this.status('Disconnected');
       this.log('Bed disconnected', 'warn');
     }, { once: true });
@@ -95,21 +92,16 @@ export class BedLink extends EventTarget {
   }
 
   async disconnect() {
-    await this.release();
+    await this.stop();
     if (this.mode === 'demo') { this._demoConnected = false; this.status('Not connected'); return; }
     this.device?.gatt?.disconnect();
     this.char = null;
   }
 
   // ---------- writing ----------
-  // Writes are serialized so they never overlap; the stream loop waits for each one.
   _write(bytes) {
     this.queue = this.queue.then(async () => {
-      if (this.mode === 'demo') {
-        this.log('→ ' + toHex(bytes), 'tx');
-        await sleep(20);
-        return;
-      }
+      if (this.mode === 'demo') { this.log('→ ' + toHex(bytes), 'tx'); await sleep(20); return; }
       if (!this.char) throw new Error('Not connected');
       await this.char.writeValueWithResponse(bytes);
       this.log('→ ' + toHex(bytes), 'tx');
@@ -117,7 +109,7 @@ export class BedLink extends EventTarget {
     return this.queue;
   }
 
-  // Send `bytes` back-to-back every REPEAT_MS until the stream is cancelled.
+  // Send `bytes` back-to-back every REPEAT_MS until cancelled.
   async _stream(bytes) {
     const token = ++this.streamToken;
     while (token === this.streamToken) {
@@ -128,34 +120,51 @@ export class BedLink extends EventTarget {
     }
   }
 
-  _stopStream() {
+  _halt() {   // stop streaming and clear state, no frames sent
     this.streamToken++;
     clearTimeout(this.safetyTimer);
+    clearTimeout(this.presetTimer);
+    if (this.active) this._setActive(null);
   }
 
-  hold(code) {
-    if (!this.connected) { this.status('Connect first'); return; }
-    this._stopStream();
-    this._stream(frame(code));
-    this.safetyTimer = setTimeout(() => { this.log('Safety timeout: stopping', 'warn'); this.release(); }, this.maxHoldMs);
-  }
-
-  async release() {
-    if (!this.connected) return;
-    this._stopStream();
+  async _sendStop() {
     const stop = frame(STOP);
-    await sleep(REPEAT_MS);
-    await this._write(stop);
-    await sleep(REPEAT_MS);
-    await this._write(stop);
+    await sleep(REPEAT_MS); await this._write(stop);
+    await sleep(REPEAT_MS); await this._write(stop);
   }
 
-  async preset(code) {
+  // Start a movement that runs until stop() or the safety cut-off.
+  start(id, code) {
     if (!this.connected) { this.status('Connect first'); return; }
-    this._stopStream();
+    this._halt();
+    this._setActive({ id, kind: 'move' });
+    this._stream(frame(code));
+    this.safetyTimer = setTimeout(() => { this.log('Safety cut-off: stopping', 'warn'); this.stop(); }, this.maxMoveMs);
+  }
+
+  async stop() {
+    if (!this.connected) { this._halt(); return; }
+    const wasPreset = this.active?.kind === 'preset';
+    this._halt();
+    if (wasPreset) {
+      // Not yet verified whether a stop frame interrupts a preset; stream stops for 500 ms to be safe.
+      this._stream(frame(STOP)); await sleep(PRESET_MS); this.streamToken++;
+    }
+    await this._sendStop();
+  }
+
+  // One-shot preset: stream 500 ms like the official app, then the base finishes the move itself.
+  async preset(id, code) {
+    if (!this.connected) { this.status('Connect first'); return; }
+    this._halt();
+    this._setActive({ id, kind: 'preset' });
+    const token = this.streamToken + 1;
     this._stream(frame(code));
     await sleep(PRESET_MS);
-    await this.release();
+    if (token !== this.streamToken) return;   // interrupted
+    this.streamToken++;
+    await this._sendStop();
+    if (this.active?.id === id) this.presetTimer = setTimeout(() => this._setActive(null), this.presetShowMs);
   }
 
   async raw(bytes) {

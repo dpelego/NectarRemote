@@ -30,7 +30,7 @@
     <div class="settings-home">
       <button class="card" data-page="appearance"><span class="card-icon">🎨</span><span class="card-text"><b>Appearance</b><small>Theme, button style, size</small></span></button>
       <button class="card" data-page="buttons"><span class="card-icon">🔘</span><span class="card-text"><b>Buttons</b><small>Show, hide and reorder</small></span></button>
-      <button class="card" data-page="behavior"><span class="card-icon">⚙️</span><span class="card-text"><b>Behavior</b><small>Vibration, confirmations, safety cut-off</small></span></button>
+      <button class="card" data-page="behavior"><span class="card-icon">⚙️</span><span class="card-text"><b>Behavior</b><small>Toggle or hold, vibration, safety cut-off</small></span></button>
       <button class="card" data-page="pair"><span class="card-icon">🔗</span><span class="card-text"><b>Pair a bed</b><small>Connect a new phone or bed</small></span></button>
       <button class="card" data-page="advanced"><span class="card-icon">🧪</span><span class="card-text"><b>Advanced</b><small>Demo mode, Debug tab</small></span></button>
       <button class="card" data-page="backup"><span class="card-icon">💾</span><span class="card-text"><b>Backup</b><small>Copy, import or reset settings</small></span></button>
@@ -57,9 +57,16 @@
     <div class="settings-page" data-page="behavior" hidden>
       <h2><button class="back" aria-label="Back">‹</button> Behavior</h2>
       <fieldset>
+        <div class="radio-cards">
+          <label class="radio-card"><input type="radio" name="movemode" value="toggle"><span><b>Toggle</b><small>Tap to start, tap again or STOP to stop</small></span></label>
+          <label class="radio-card"><input type="radio" name="movemode" value="hold"><span><b>Hold</b><small>Moves only while your finger is down</small></span></label>
+        </div>
         <label class="check"><input id="set-vibrate" type="checkbox"> Vibrate on press</label>
         <label class="check"><input id="set-confirm" type="checkbox"> Ask before running presets</label>
         <label>Safety cut-off (seconds) <input id="set-maxhold" type="number" min="3" max="60"></label>
+        <p class="hint">A running movement stops on its own after this long.</p>
+        <label>Preset run time (seconds) <input id="set-presetsec" type="number" min="5" max="90"></label>
+        <p class="hint">How long STOP stays up after a preset. The bed can't report when it arrives, so set this to your slowest preset.</p>
       </fieldset>
     </div>
 

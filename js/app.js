@@ -22,7 +22,9 @@ function applyLook(s) {
   $('#tab-debug').hidden = !s.debug;
   $('#demo-badge').hidden = !s.demo;
   link.mode = s.demo ? 'demo' : 'real';
-  link.maxHoldMs = s.maxHoldSec * 1000;
+  link.maxMoveMs = s.maxHoldSec * 1000;
+  link.presetShowMs = s.presetSec * 1000;
+  document.body.dataset.mode = s.moveMode;
 }
 
 // ---------- remote ----------
@@ -34,6 +36,7 @@ function renderRemote(s) {
     const b = byId[id];
     const el = document.createElement('bed-button');
     el.id = b.id;
+    el.dataset.id = b.id;
     el.setAttribute('label', b.label);
     el.setAttribute('kind', b.kind);
     el.className = 'btn ' + b.kind;
@@ -41,16 +44,26 @@ function renderRemote(s) {
   }
 }
 
-document.addEventListener('bed-hold', e => link.hold(byId[e.detail.id].code));
-document.addEventListener('bed-release', () => link.release());
+document.addEventListener('bed-toggle', e => {
+  const b = byId[e.detail.id];
+  if (link.active?.id === b.id) link.stop(); else link.start(b.id, b.code);
+});
+document.addEventListener('bed-start', e => { const b = byId[e.detail.id]; link.start(b.id, b.code); });
+document.addEventListener('bed-end', () => link.stop());
 document.addEventListener('bed-preset', e => {
   const b = byId[e.detail.id];
   if (settings.get().confirmPresets && !confirm(`Move bed to ${b.label}?`)) return;
-  link.preset(b.code);
+  link.preset(b.id, b.code);
 });
 $('#stop').addEventListener('click', () => {
   if (settings.get().vibrate) navigator.vibrate?.([40, 40, 40]);
-  link.release();
+  link.stop();
+});
+// motion state → lit button + STOP visibility (CSS reads body[data-motion])
+link.addEventListener('motion', e => {
+  const a = e.detail;
+  document.body.dataset.motion = a ? a.kind : '';
+  document.querySelectorAll('bed-button').forEach(el => el.classList.toggle('active', !!a && el.dataset.id === a.id));
 });
 $('#connect').addEventListener('click', () => link.connected ? link.disconnect() : link.connect());
 $('#pick').addEventListener('click', () => link.connect({ pick: true }));
@@ -92,6 +105,8 @@ function renderSettings(s) {
   $('#set-vibrate').checked = s.vibrate;
   $('#set-confirm').checked = s.confirmPresets;
   $('#set-maxhold').value = s.maxHoldSec;
+  $('#set-presetsec').value = s.presetSec;
+  document.querySelectorAll('input[name=movemode]').forEach(r => r.checked = r.value === s.moveMode);
   $('#set-demo').checked = s.demo;
   $('#set-debug').checked = s.debug;
 
@@ -123,7 +138,9 @@ $('#set-btnstyle').addEventListener('change', e => settings.set({ buttonStyle: e
 $('#set-scale').addEventListener('input', e => settings.set({ scale: Number(e.target.value) }));
 $('#set-vibrate').addEventListener('change', e => settings.set({ vibrate: e.target.checked }));
 $('#set-confirm').addEventListener('change', e => settings.set({ confirmPresets: e.target.checked }));
-$('#set-maxhold').addEventListener('change', e => settings.set({ maxHoldSec: Math.min(60, Math.max(3, Number(e.target.value) || 30)) }));
+$('#set-maxhold').addEventListener('change', e => settings.set({ maxHoldSec: Math.min(60, Math.max(3, Number(e.target.value) || 20)) }));
+$('#set-presetsec').addEventListener('change', e => settings.set({ presetSec: Math.min(90, Math.max(5, Number(e.target.value) || 30)) }));
+document.querySelectorAll('input[name=movemode]').forEach(r => r.addEventListener('change', () => { link.stop(); settings.set({ moveMode: r.value }); }));
 $('#set-demo').addEventListener('change', async e => { await link.disconnect(); settings.set({ demo: e.target.checked }); });
 $('#set-debug').addEventListener('change', e => settings.set({ debug: e.target.checked }));
 
@@ -150,7 +167,7 @@ $('#code-send').addEventListener('click', () => {
   const sec = parseInt($('#code-secondary').value || '0', 16);
   if (Number.isNaN(p) || Number.isNaN(sec)) return alert('Enter hex codes, e.g. 00001000');
   $('#raw-hex').value = toHex(frame(p, sec));
-  link.preset(p);   // streams 500 ms then stops, like the official app
+  link.preset('debug', p);   // streams 500 ms then stops, like the official app
 });
 $('#log-copy').addEventListener('click', () => navigator.clipboard?.writeText(log.text()));
 $('#log-clear').addEventListener('click', () => log.clear());
@@ -166,7 +183,7 @@ const run = new URLSearchParams(location.search).get('run');
 (async () => {
   const ok = await link.connect({ auto: true });   // remembered bed only; the picker needs a tap
   if (run && byId[run]) {
-    if (ok) link.preset(byId[run].code);
+    if (ok) link.preset(run, byId[run].code);
     else $('#status').textContent = `Connect, then tap ${byId[run].label}.`;
   }
 })();

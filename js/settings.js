@@ -18,7 +18,9 @@ export const DEFAULTS = {
   buttonStyle: 'rounded',
   scale: 1,
   vibrate: true,
-  maxHoldSec: 30,
+  moveMode: 'toggle',   // 'toggle' | 'hold'
+  maxHoldSec: 20,
+  presetSec: 30,
   confirmPresets: false,
   demo: false,
   debug: false,

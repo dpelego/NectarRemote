@@ -48,9 +48,10 @@ html[data-btnstyle="square"] { --radius: 2px; }
 html[data-btnstyle="pill"]   { --radius: 999px; }
 
 #stop {
+  display: none;
   position: fixed; left: 1rem; right: 1rem;
   bottom: calc(4.2rem + env(safe-area-inset-bottom));
-  min-height: 3.4rem; font-size: 1.3rem; font-weight: 800; letter-spacing: .1em;
+  min-height: 2.6rem; font-size: 1.05rem; font-weight: 800; letter-spacing: .1em;
   background: var(--stop); color: #fff; border: 0; border-radius: var(--radius);
   box-shadow: var(--btn-shadow); z-index: 5;
 }
@@ -110,7 +111,6 @@ debug-log {
 
 /* ---------- settings: card home + sub-pages ---------- */
 body:not(.on-remote) #stop { display: none; }
-body:not(.on-remote) { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
 
 .settings-home { display: flex; flex-direction: column; gap: .7rem; }
 .card {
@@ -130,3 +130,18 @@ body:not(.on-remote) { padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   padding: 0 .4rem 0 0; cursor: pointer;
 }
 html[data-theme="xp"] .settings-page h2 { color: #0046d5; }
+
+/* STOP only while something moves: toggle mode → any motion; hold mode → presets only */
+body.on-remote[data-motion="preset"] #stop,
+body.on-remote[data-mode="toggle"][data-motion="move"] #stop { display: block; animation: stop-in .18s ease-out; }
+@keyframes stop-in { from { transform: translateY(14px); opacity: 0; } }
+body { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+body[data-motion="preset"], body[data-mode="toggle"][data-motion="move"] { padding-bottom: calc(8.5rem + env(safe-area-inset-bottom)); }
+.btn.active { background: var(--accent); color: var(--accent-text); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 40%, transparent); }
+
+.radio-cards { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.radio-card { display: block; cursor: pointer; }
+.radio-card input { position: absolute; opacity: 0; }
+.radio-card span { display: flex; flex-direction: column; gap: .2rem; padding: .7rem; border: 2px solid var(--border); border-radius: 10px; height: 100%; }
+.radio-card small { color: var(--muted); font-size: .78rem; }
+.radio-card input:checked + span { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }

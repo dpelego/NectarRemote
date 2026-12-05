@@ -38,5 +38,6 @@ export const BUTTON_STYLES = [
 // The button style actually in effect for a theme + settings.
 export function effectiveStyle(theme, s) {
   if (theme.style === 'theme') return 'theme';
+  if (theme.custom) return theme.custom.style || 'flat';   // custom themes bundle their own style
   return s.buttonStyle && s.buttonStyle !== 'auto' ? s.buttonStyle : theme.defaultStyle;
 }

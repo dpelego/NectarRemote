@@ -5,6 +5,7 @@ import { THEMES, BUTTON_STYLES, themeById, effectiveStyle } from './themes.js';
 import './components/bed-button.js';
 import './components/bed-pair.js';
 import { EMOJI, searchEmoji } from './emoji.js';
+import * as custom from './custom-themes.js';
 import './components/debug-log.js';
 
 const $ = sel => document.querySelector(sel);
@@ -15,10 +16,22 @@ const byId = Object.fromEntries(BUTTONS.map(b => [b.id, b]));
 
 // ---------- appearance ----------
 const DEFAULT_LABELS = THEMES[0].labels;
+// A built-in theme, or a custom one ('custom:<id>'); falls back to Dark if a custom theme was deleted.
+function resolveTheme(s) {
+  if (s.theme?.startsWith('custom:')) { const ct = custom.byId(s.theme.slice(7)); if (ct) return custom.asTheme(ct); }
+  return themeById(s.theme);
+}
+let appliedVars = [];
 function applyLook(s) {
   const root = document.documentElement;
-  const theme = themeById(s.theme);
-  root.dataset.theme = theme.id;
+  const theme = resolveTheme(s);
+  root.dataset.theme = theme.custom ? 'custom' : theme.id;
+  appliedVars.forEach(k => root.style.removeProperty(k)); appliedVars = [];
+  if (theme.custom) {
+    const vars = custom.cssVars(theme.custom, theme.custom.wallpaper?.type === 'photo' ? custom.loadPhoto(theme.custom.id) : null);
+    for (const [k, v] of Object.entries(vars)) { root.style.setProperty(k, v); appliedVars.push(k); }
+    s = { ...s, scale: theme.custom.scale ?? s.scale, iconPos: theme.custom.iconPos ?? s.iconPos };
+  }
   root.dataset.btnstyle = effectiveStyle(theme, s);
   root.dataset.icons = s.showIcons ? 'on' : 'off';
   root.dataset.iconpos = s.iconPos;
@@ -44,9 +57,15 @@ function tick() { $('#clock').textContent = new Date().toLocaleTimeString([], { 
 tick(); setInterval(tick, 20000);
 
 // ---------- theme gallery ----------
-function miniRemote(theme, s) {
+function varStyle(ct) {
+  const v = custom.cssVars(ct, ct.wallpaper?.type === 'photo' ? (ct._photo ?? custom.loadPhoto(ct.id)) : null);
+  return Object.entries(v).map(([k, x]) => `${k}:${x.replaceAll('"', "'")}`).join(';');
+}
+function miniRemote(theme, s, id = '') {
   const L = theme.labels;
-  return `<div class="tprev" data-theme="${theme.id}" data-btnstyle="${theme.style === 'theme' ? 'theme' : theme.defaultStyle}" data-icons="${s.showIcons ? 'on' : 'off'}">
+  const dt = theme.custom ? 'custom' : theme.id;
+  const style = theme.custom ? ` style="${varStyle(theme.custom)}"` : '';
+  return `<div class="tprev"${id ? ` id="${id}"` : ''} data-theme="${dt}"${style} data-btnstyle="${theme.style === 'theme' ? 'theme' : theme.defaultStyle}" data-icons="${s.showIcons ? 'on' : 'off'}">
     <div class="fx"><i></i><i></i><i></i></div>
     <div class="window">
       <header class="titlebar"><span class="t-icon">🛏️</span><span class="title">${L.title}</span><span class="winctl"><i>_</i><i>□</i><i>×</i></span></header>
@@ -79,7 +98,7 @@ function renderThemeGrid(s) {
 function fitPreviews() {
   document.querySelectorAll('.theme-tile .frame').forEach(f => {
     const p = f.querySelector('.tprev');
-    if (f.clientWidth) p.style.transform = `scale(${f.clientWidth / 300})`;
+    if (p && f.clientWidth) p.style.transform = `scale(${f.clientWidth / 300})`;
   });
 }
 window.addEventListener('resize', fitPreviews);
@@ -179,7 +198,8 @@ function fillSelect(sel, options, value) {
 }
 
 function renderSettings(s) {
-  const theme = themeById(s.theme);
+  const theme = resolveTheme(s);
+  renderCustomGrid(s);
   $('#style-locked').hidden = theme.style !== 'theme';
   $('#set-icons').checked = s.showIcons;
   renderThemeGrid(s);
@@ -326,6 +346,94 @@ $('#code-send').addEventListener('click', () => {
 });
 $('#log-copy').addEventListener('click', () => navigator.clipboard?.writeText(log.text()));
 $('#log-clear').addEventListener('click', () => log.clear());
+
+// ---------- custom themes: gallery + builder ----------
+function renderCustomGrid(s) {
+  const grid = $('#custom-grid');
+  grid.innerHTML = custom.list().map(ct => {
+    const t = custom.asTheme(ct);
+    return `<div class="theme-tile ${s.theme === t.id ? 'current' : ''}" role="button" tabindex="0" data-theme-id="${t.id}"><div class="frame">${miniRemote(t, s)}</div>
+      <div class="tname">${ct.name}<button class="mini edit-ct" data-ct="${ct.id}">Edit</button></div></div>`;
+  }).join('') + `<div class="theme-tile new-ct" role="button" tabindex="0"><div class="frame new-frame">＋<small>New custom theme</small></div><div class="tname">Create</div></div>`;
+  grid.querySelectorAll('.theme-tile[data-theme-id]').forEach(tile => tile.addEventListener('click', e => {
+    if (e.target.closest('.edit-ct')) return;
+    settings.set({ theme: tile.dataset.themeId });
+  }));
+  grid.querySelectorAll('.edit-ct').forEach(b => b.addEventListener('click', () => openBuilder(structuredClone(custom.byId(b.dataset.ct)))));
+  grid.querySelector('.new-ct').addEventListener('click', () => openBuilder(custom.newTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'), true));
+  requestAnimationFrame(fitPreviews);
+}
+
+let draft = null, draftIsNew = false;
+function openBuilder(ct, isNew = false) {
+  draft = ct; draftIsNew = isNew;
+  draft._photo = draft.wallpaper?.type === 'photo' ? custom.loadPhoto(draft.id) : null;
+  $('#tb-delete').hidden = isNew;
+  buildBuilderForm();
+  showSettingsPage('theme-builder');
+  renderBuilderPreview();
+}
+function buildBuilderForm() {
+  $('#tb-name').value = draft.name;
+  $('#tb-colors').innerHTML = custom.COLOR_FIELDS.map(([k, label]) =>
+    `<label>${label}<input type="color" data-color="${k}" value="${draft.colors[k]}"></label>`).join('');
+  $('#tb-colors').querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => { draft.colors[inp.dataset.color] = inp.value; renderBuilderPreview(); }));
+  $('#tb-style').innerHTML = BUTTON_STYLES.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+  $('#tb-style').value = draft.style;
+  $('#tb-iconpos').value = draft.iconPos ?? '';
+  $('#tb-ownsize').checked = draft.scale != null;
+  $('#tb-scale').value = draft.scale ?? settings.get().scale;
+  $('#tb-scale').disabled = draft.scale == null;
+  const w = draft.wallpaper;
+  document.querySelectorAll('input[name=tb-wall]').forEach(r => r.checked = r.value === w.type);
+  $('#tb-c1').value = w.c1; $('#tb-c2').value = w.c2; $('#tb-angle').value = w.angle;
+  $('#tb-grad').hidden = w.type !== 'gradient';
+  $('#tb-photo').hidden = w.type !== 'photo';
+  $('#tb-photo-msg').textContent = draft._photo ? 'Photo selected.' : 'No photo yet.';
+}
+function renderBuilderPreview() {
+  const t = custom.asTheme(draft);
+  t.style = null; t.defaultStyle = draft.style;
+  $('#tb-preview').innerHTML = miniRemote(t, settings.get(), 'tb-prev');
+  const prev = $('#tb-prev');
+  if (draft.iconPos) prev.dataset.iconpos = draft.iconPos;
+  requestAnimationFrame(() => { const f = $('#tb-preview'); if (!f.clientWidth) return; prev.style.transform = `scale(${f.clientWidth / 300})`; f.style.height = (400 * f.clientWidth / 300) + 'px'; });
+}
+$('#tb-name').addEventListener('input', e => { draft.name = e.target.value || 'My theme'; });
+$('#tb-style').addEventListener('change', e => { draft.style = e.target.value; renderBuilderPreview(); });
+$('#tb-iconpos').addEventListener('change', e => { draft.iconPos = e.target.value || null; renderBuilderPreview(); });
+$('#tb-ownsize').addEventListener('change', e => { draft.scale = e.target.checked ? Number($('#tb-scale').value) : null; $('#tb-scale').disabled = !e.target.checked; });
+$('#tb-scale').addEventListener('input', e => { draft.scale = Number(e.target.value); });
+document.querySelectorAll('#tb-starters .chip').forEach(c => c.addEventListener('click', () => {
+  draft.colors = { ...custom.STARTERS[c.dataset.starter] }; buildBuilderForm(); renderBuilderPreview();
+}));
+document.querySelectorAll('input[name=tb-wall]').forEach(r => r.addEventListener('change', () => {
+  draft.wallpaper.type = r.value; buildBuilderForm(); renderBuilderPreview();
+}));
+['tb-c1', 'tb-c2', 'tb-angle'].forEach(id => $('#' + id).addEventListener('input', () => {
+  draft.wallpaper.c1 = $('#tb-c1').value; draft.wallpaper.c2 = $('#tb-c2').value; draft.wallpaper.angle = Number($('#tb-angle').value); renderBuilderPreview();
+}));
+$('#tb-file').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { draft._photo = await custom.shrinkPhoto(f); $('#tb-photo-msg').textContent = 'Photo selected.'; renderBuilderPreview(); }
+  catch (err) { $('#tb-photo-msg').textContent = err.message; }
+});
+$('#tb-save').addEventListener('click', () => {
+  const ct = structuredClone({ ...draft, _photo: undefined });
+  if (ct.wallpaper.type === 'photo') {
+    if (!draft._photo) return alert('Pick a photo first, or choose another wallpaper.');
+    try { custom.storePhoto(ct.id, draft._photo); }
+    catch { return alert('That photo is too big to store on this phone. Try a smaller one.'); }
+  }
+  custom.save(ct);
+  settings.set({ theme: 'custom:' + ct.id });
+  history.back();
+});
+$('#tb-delete').addEventListener('click', () => {
+  if (!confirm(`Delete "${draft.name}"?`)) return;
+  custom.remove(draft.id);
+  history.back();
+});
 
 // ---------- boot ----------
 function renderAll(s) { applyLook(s); renderRemote(s); renderSettings(s); }

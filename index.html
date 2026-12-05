@@ -62,6 +62,8 @@
       <h2><button class="back" aria-label="Back">‹</button> Appearance</h2>
       <h3>Theme</h3>
       <div id="theme-grid" class="theme-grid"></div>
+      <h3>Your themes</h3>
+      <div id="custom-grid" class="theme-grid"></div>
       <h3>Controls</h3>
       <fieldset>
         <div class="radio-cards three">
@@ -144,6 +146,40 @@
         <p class="hint" id="ed-kind"></p>
         <button id="ed-reset" class="pbtn">Reset label and icon</button>
       </fieldset>
+    </div>
+
+    <div class="settings-page" data-page="theme-builder" hidden>
+      <h2><button class="back" aria-label="Back">‹</button> Custom theme</h2>
+      <div id="tb-preview" class="tb-preview"></div>
+      <fieldset>
+        <label>Name <input id="tb-name" maxlength="24"></label>
+        <div><p class="hint">Start from</p><div id="tb-starters" class="chips">
+          <button class="chip" data-starter="dark">Dark</button><button class="chip" data-starter="light">Light</button>
+          <button class="chip" data-starter="dusk">Dusk</button><button class="chip" data-starter="dim">Dim red</button></div></div>
+      </fieldset>
+      <fieldset><legend>Colors</legend><div id="tb-colors" class="color-list"></div></fieldset>
+      <fieldset>
+        <legend>Buttons and size</legend>
+        <label>Button style <select id="tb-style"></select></label>
+        <label>Icon position <select id="tb-iconpos"><option value="">Use my setting</option><option value="top">Above the label</option>
+          <option value="left">Left of the label</option><option value="right">Right of the label</option><option value="bottom">Below the label</option></select></label>
+        <label class="check"><input id="tb-ownsize" type="checkbox"> Use its own size</label>
+        <label>Size <input id="tb-scale" type="range" min="0.8" max="1.6" step="0.05"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Wallpaper</legend>
+        <div class="radio-cards three">
+          <label class="radio-card"><input type="radio" name="tb-wall" value="none"><span><b>None</b><small>Background color</small></span></label>
+          <label class="radio-card"><input type="radio" name="tb-wall" value="gradient"><span><b>Gradient</b><small>Two colors</small></span></label>
+          <label class="radio-card"><input type="radio" name="tb-wall" value="photo"><span><b>Photo</b><small>From your phone</small></span></label>
+        </div>
+        <div id="tb-grad"><label>From <input id="tb-c1" type="color"></label><label>To <input id="tb-c2" type="color"></label>
+          <label>Angle <input id="tb-angle" type="range" min="0" max="360" step="5"></label></div>
+        <div id="tb-photo"><input id="tb-file" type="file" accept="image/*"><p class="hint" id="tb-photo-msg"></p>
+          <p class="hint">The photo is shrunk and stored only on this phone.</p></div>
+      </fieldset>
+      <button id="tb-save" class="pbtn primary">Save and use</button>
+      <button id="tb-delete" class="pbtn danger">Delete theme</button>
     </div>
 
     <div class="settings-page" data-page="icon-picker" hidden>

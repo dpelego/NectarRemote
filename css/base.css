@@ -165,3 +165,16 @@ debug-log { display: block; height: 16rem; overflow: auto; background: var(--inp
 .emo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.9rem, 1fr)); gap: .3rem; margin-bottom: 1rem; }
 .emo { aspect-ratio: 1; font-size: 1.6rem; background: var(--panel); border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
 .emo.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+
+/* ---------- custom themes ---------- */
+[data-theme="custom"] body, .tprev[data-theme="custom"] { background: var(--wall, var(--bg)); }
+[data-theme="custom"] body { background-attachment: fixed; }
+.new-frame { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: .3rem; font-size: 2.4rem; color: var(--muted); border-style: dashed !important; }
+.new-frame small { font-size: .78rem; }
+.edit-ct { margin-left: auto; }
+.tb-preview { position: relative; width: 60%; max-width: 15rem; margin: 0 auto 1rem; border-radius: 14px; overflow: hidden; border: 2px solid var(--border); }
+.color-list { display: flex; flex-direction: column; gap: .45rem; }
+.color-list input[type=color], #tb-grad input[type=color] { width: 3rem; min-width: 3rem !important; height: 2rem; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: none; }
+#tb-grad { display: flex; flex-direction: column; gap: .5rem; }
+.pbtn.primary { width: 100%; background: var(--accent); color: var(--accent-text); border: 0; margin-bottom: .6rem; }
+#tb-delete { width: 100%; }

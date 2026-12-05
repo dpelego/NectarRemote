@@ -11,6 +11,7 @@ export const DEFAULTS = {
   layout: 'buttons',     // 'buttons' | 'rocker' | 'slider' for movement controls
   labels: {},            // custom button labels by id
   icons: {},             // custom icons by id ('' = no icon)
+  customThemes: [],      // see js/custom-themes.js
   scale: 1,
   vibrate: true,
   moveMode: 'toggle',   // 'toggle' | 'hold'

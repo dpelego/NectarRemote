@@ -100,7 +100,7 @@ function renderThemeGrid(s) {
 function fitPreviews() {
   document.querySelectorAll('.theme-tile .frame').forEach(f => {
     const p = f.querySelector('.tprev');
-    if (p && f.clientWidth) p.style.transform = `scale(${f.clientWidth / 300})`;
+    if (p && f.clientWidth) p.style.transform = `scale(${f.clientWidth / p.offsetWidth})`;
   });
 }
 window.addEventListener('resize', fitPreviews);
@@ -177,22 +177,39 @@ link.addEventListener('status', e => {
 });
 
 // ---------- tabs ----------
+let navDepth = 0;            // how many settings sub-pages are stacked in history
+let unwinding = null, finishUnwind = null;   // pending history.go() when leaving via the tab bar
 function showSettingsPage(page, fromHistory = false) {   // page = null → card home
-  if (page && !fromHistory) history.pushState({ page }, '');   // phone back gesture returns to the cards
+  if (page && !fromHistory) {
+    if (unwinding) return unwinding.then(() => showSettingsPage(page));   // wait until history has settled
+    history.pushState({ page, depth: ++navDepth }, '');                    // phone back gesture steps back one page
+  }
   $('.settings-home').hidden = !!page;
   document.querySelectorAll('.settings-page').forEach(p => p.hidden = p.dataset.page !== page);
   if (page === 'appearance') requestAnimationFrame(fitPreviews);
   window.scrollTo(0, 0);
 }
+function unwindSettings() {   // leaving via the tab bar: drop the sub-pages from history in one go
+  if (navDepth > 0 && !unwinding) {
+    const d = navDepth; navDepth = 0;
+    unwinding = new Promise(r => { finishUnwind = r; });
+    history.go(-d);
+  }
+  showSettingsPage(null, true);
+}
 document.querySelectorAll('nav button').forEach(t => t.addEventListener('click', () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === t));
   document.querySelectorAll('main > section').forEach(sec => sec.hidden = sec.id !== t.dataset.tab);
   document.body.classList.toggle('on-remote', t.dataset.tab === 'remote');
-  if (t.dataset.tab === 'settings') showSettingsPage(null);
+  unwindSettings();
 }));
 document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => showSettingsPage(c.dataset.page)));
 document.querySelectorAll('.back').forEach(b => b.addEventListener('click', () => history.back()));
-window.addEventListener('popstate', e => showSettingsPage(e.state?.page || null, true));
+window.addEventListener('popstate', e => {
+  if (unwinding) { const done = finishUnwind; unwinding = finishUnwind = null; navDepth = 0; showSettingsPage(null, true); done(); return; }
+  navDepth = e.state?.depth || 0;
+  showSettingsPage(e.state?.page || null, true);
+});
 
 // ---------- settings ----------
 function fillSelect(sel, options, value) {
@@ -440,7 +457,7 @@ function renderBuilderPreview() {
   $('#tb-preview').innerHTML = miniRemote(t, settings.get(), 'tb-prev');
   const prev = $('#tb-prev');
   if (draft.iconPos) prev.dataset.iconpos = draft.iconPos;
-  requestAnimationFrame(() => { const f = $('#tb-preview'); if (!f.clientWidth) return; prev.style.transform = `scale(${f.clientWidth / 300})`; f.style.height = (400 * f.clientWidth / 300) + 'px'; });
+  requestAnimationFrame(() => { const f = $('#tb-preview'); if (!f.clientWidth) return; const k = f.clientWidth / prev.offsetWidth; prev.style.transform = `scale(${k})`; f.style.height = (prev.offsetHeight * k) + 'px'; });
 }
 $('#tb-name').addEventListener('input', e => { draft.name = e.target.value || 'My theme'; });
 $('#tb-style').addEventListener('change', e => { draft.style = e.target.value; renderBuilderPreview(); });
@@ -479,6 +496,7 @@ $('#tb-delete').addEventListener('click', async () => {
 });
 
 // ---------- boot ----------
+if (history.state?.page) history.replaceState(null, '');   // reopened while on a sub-page: start clean
 const canRemember = !!navigator.bluetooth?.getDevices;
 $('#remember-note').hidden = !navigator.bluetooth || canRemember;
 $('#remember-status').textContent = !navigator.bluetooth ? 'No Bluetooth in this browser.' : canRemember

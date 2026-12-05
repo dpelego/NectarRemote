@@ -143,10 +143,10 @@
     <div class="settings-page" data-page="backup" hidden>
       <h2><button class="back" aria-label="Back">‹</button> Backup</h2>
       <fieldset>
-        <button id="export">Copy settings</button>
+        <button id="export" class="pbtn">Copy settings</button>
         <textarea id="import-text" rows="3" placeholder="Paste settings JSON here"></textarea>
-        <button id="import">Import settings</button>
-        <button id="reset" class="danger">Reset to defaults</button>
+        <button id="import" class="pbtn">Import settings</button>
+        <button id="reset" class="pbtn danger">Reset to defaults</button>
       </fieldset>
     </div>
     <div class="settings-page" data-page="edit-button" hidden>
@@ -225,12 +225,12 @@
       <p class="hint">Hex, 8 digits. Sent for 500 ms then stopped. Try unknown codes one at a time.</p>
       <label>Primary <input id="code-primary" placeholder="00001000" inputmode="text"></label>
       <label>Secondary <input id="code-secondary" placeholder="00000000" inputmode="text"></label>
-      <button id="code-send">Send code</button>
+      <button id="code-send" class="pbtn">Send code</button>
     </fieldset>
     <fieldset>
       <legend>Send raw bytes (once)</legend>
       <input id="raw-hex" placeholder="0C02000000010000000000000000">
-      <button id="raw-send">Send raw</button>
+      <button id="raw-send" class="pbtn">Send raw</button>
     </fieldset>
     <fieldset>
       <legend>Log <button id="log-copy" class="mini">Copy</button> <button id="log-clear" class="mini">Clear</button></legend>

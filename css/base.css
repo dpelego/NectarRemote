@@ -102,7 +102,7 @@ debug-log { display: block; height: 16rem; overflow: auto; background: var(--inp
 .log-tx { color: var(--muted); } .log-warn { color: var(--warn); } .log-error { color: var(--stop); }
 
 /* ---------- theme gallery ---------- */
-.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .9rem; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, calc(50% - .5rem)), 1fr)); gap: .9rem; }
 .theme-tile { display: flex; flex-direction: column; gap: .35rem; background: none; border: 0; padding: 0; cursor: pointer; color: var(--text); text-align: left; }
 .theme-tile .frame { display: block; width: 100%; aspect-ratio: 3 / 4; border-radius: 12px; overflow: hidden; position: relative; border: 2px solid var(--border); }
 .theme-tile.current .frame { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
@@ -110,7 +110,9 @@ debug-log { display: block; height: 16rem; overflow: auto; background: var(--inp
 .theme-tile .tname small { color: var(--muted); font-weight: 400; }
 /* A preview renders the real theme CSS at phone size, scaled down. transform makes
    fixed-position children (nav, STOP, fx) stay inside it. */
-.tprev { position: absolute; top: 0; left: 0; width: 300px; height: 400px; transform-origin: top left; font-size: calc(16px * var(--tfs, 1));
+.tprev { --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --tfs: 1; --radius: 14px; --stop-text: #fff; --ok: #4ccf7f; --warn: #f2b33d;
+  --border: #2c3340; --input: #0d1014; --bar-text: #e8ebf0; --accent-text: #fff;
+  position: absolute; top: 0; left: 0; width: 18.75rem; height: 25rem; transform-origin: top left;
   display: flex; flex-direction: column; background: var(--bg); color: var(--text); font-family: var(--font); pointer-events: none; overflow: hidden; }
 .tprev main { padding: .8rem; }
 .tprev .stop { display: flex; align-items: center; justify-content: center; bottom: 3.7rem; }
@@ -144,7 +146,7 @@ debug-log { display: block; height: 16rem; overflow: auto; background: var(--inp
 [data-icons="off"] .pair .ico { display: none; }
 
 /* ---------- button style gallery ---------- */
-.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: .8rem; margin-bottom: 1rem; }
+.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, calc(50% - .5rem)), 1fr)); gap: .8rem; margin-bottom: 1rem; }
 .style-tile { display: flex; flex-direction: column; gap: .3rem; cursor: pointer; }
 .style-demo { background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: .6rem; overflow: hidden; height: 7.2rem; }
 .style-demo .grid { gap: .4rem; zoom: .62; }

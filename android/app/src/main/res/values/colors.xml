@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material You: tones picked by Android from the wallpaper (Android 12+) -->
+    <color name="you_bg">@android:color/system_accent2_50</color>
+    <color name="you_key">@android:color/system_accent2_100</color>
+    <color name="you_text">@android:color/system_accent2_900</color>
+    <color name="you_on">@android:color/system_accent1_600</color>
+    <color name="you_on_text">@android:color/system_accent1_0</color>
+    <color name="you_head">@android:color/system_accent2_700</color>
+    <!-- Dark glass -->
+    <color name="dark_bg">#A6101218</color>
+    <color name="dark_key">#24FFFFFF</color>
+    <color name="dark_text">#F1F3F8</color>
+    <color name="dark_on">#7AA2FF</color>
+    <color name="dark_on_text">#0B1020</color>
+    <color name="dark_head">#A9B0BD</color>
+    <color name="stop">#D93636</color>
+</resources>

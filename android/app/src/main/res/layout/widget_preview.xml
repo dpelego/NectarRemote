@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="6dp"
+    android:background="@drawable/w_bg_you">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="8dp"
+        android:text="Mine" android:textSize="12sp" android:textColor="@color/you_head" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp"
+            android:gravity="center" android:text="▲\nHEAD\n▼" android:textSize="11sp" android:textColor="@color/you_text" android:background="@drawable/key_you" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp"
+            android:gravity="center" android:text="▲\nFOOT\n▼" android:textSize="11sp" android:textColor="@color/you_text" android:background="@drawable/key_you" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp"
+            android:gravity="center" android:text="🛏️\nFlat" android:textSize="12sp" android:textColor="@color/you_text" android:background="@drawable/key_you" />
+        <TextView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_margin="3dp"
+            android:gravity="center" android:text="🚀\nZero-G" android:textSize="12sp" android:textColor="@color/you_text" android:background="@drawable/key_you" />
+    </LinearLayout>
+</LinearLayout>

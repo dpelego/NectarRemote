@@ -53,7 +53,7 @@
       <button class="card" data-page="appearance"><span class="card-icon">🎨</span><span class="card-text"><b>Appearance</b><small>Theme, button style, size</small></span></button>
       <button class="card" data-page="buttons"><span class="card-icon">🔘</span><span class="card-text"><b>Buttons</b><small>Labels, icons, show, hide and reorder</small></span></button>
       <button class="card" data-page="behavior"><span class="card-icon">⚙️</span><span class="card-text"><b>Behavior</b><small>Toggle or hold, vibration, safety cut-off</small></span></button>
-      <button class="card" data-page="pair"><span class="card-icon">🔗</span><span class="card-text"><b>Pair a bed</b><small>Connect a new phone or bed</small></span></button>
+      <button class="card" data-page="pair"><span class="card-icon">🔗</span><span class="card-text"><b>Connection</b><small>Auto-connect, reconnect, pair a bed</small></span></button>
       <button class="card" data-page="advanced"><span class="card-icon">🧪</span><span class="card-text"><b>Advanced</b><small>Demo mode, Debug tab</small></span></button>
       <button class="card" data-page="backup"><span class="card-icon">💾</span><span class="card-text"><b>Backup</b><small>Copy, import or reset settings</small></span></button>
     </div>
@@ -109,7 +109,13 @@
     </div>
 
     <div class="settings-page" data-page="pair" hidden>
-      <h2><button class="back" aria-label="Back">‹</button> Pair a bed</h2>
+      <h2><button class="back" aria-label="Back">‹</button> Connection</h2>
+      <fieldset>
+        <label class="check"><input id="set-autoconnect" type="checkbox"> Connect automatically when the app opens</label>
+        <label class="check"><input id="set-autoreconnect" type="checkbox"> Reconnect by itself if the connection drops</label>
+        <p class="hint" id="remember-status"></p>
+      </fieldset>
+      <h3>Pair a bed</h3>
       <fieldset>
         <ol class="hint">
           <li>Unplug the bed for 30 seconds, then plug it back in.</li>
@@ -149,6 +155,10 @@
         <label>Label <input id="ed-label" maxlength="24"></label>
         <label>Icon <button id="ed-pick" class="pbtn icon-pick"><span id="ed-icon"></span> Change</button></label>
         <label class="check"><input id="ed-show" type="checkbox"> Show on the remote</label>
+        <div id="ed-save-box" hidden>
+          <button id="ed-save" class="pbtn">Save the bed's current position here</button>
+          <p class="hint">Move the bed where you want it first. Works like holding the button on your remote.</p>
+        </div>
         <p class="hint" id="ed-kind"></p>
         <button id="ed-reset" class="pbtn">Reset label and icon</button>
       </fieldset>
@@ -198,6 +208,18 @@
   </section>
 
   <section id="debug" hidden>
+    <fieldset class="memfinder">
+      <legend>Memory finder (temporary)</legend>
+      <p class="hint">Find which codes your remote's M1 and M2 use. Nothing here overwrites a memory; each Go only recalls.</p>
+      <ol class="hint">
+        <li>On the physical remote, save two clearly different positions to M1 and M2.</li>
+        <li>Tap <b>Flat</b>, then <b>Go</b> on a code and watch the bed. Flat again between tries.</li>
+        <li>When the bed goes to your M1 or M2 position, pick Memory 1 or 2 next to that code.</li>
+      </ol>
+      <div class="mf-bar"><button id="mf-flat" class="pbtn">Flat</button><button id="mf-stop" class="pbtn danger">Stop</button></div>
+      <table class="mf-table"><tbody id="mf-rows"></tbody></table>
+      <p class="hint" id="mf-status"></p>
+    </fieldset>
     <fieldset>
       <legend>Send a command code</legend>
       <p class="hint">Hex, 8 digits. Sent for 500 ms then stopped. Try unknown codes one at a time.</p>

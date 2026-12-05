@@ -12,6 +12,9 @@ export const DEFAULTS = {
   labels: {},            // custom button labels by id
   icons: {},             // custom icons by id ('' = no icon)
   customThemes: [],      // see js/custom-themes.js
+  memCodes: {},          // { mem1: 0x..., mem2: 0x... } from Debug → Memory finder
+  autoConnect: true,     // connect to the remembered bed when the app opens
+  autoReconnect: true,   // reconnect by itself if the connection drops
   scale: 1,
   vibrate: true,
   moveMode: 'toggle',   // 'toggle' | 'hold'

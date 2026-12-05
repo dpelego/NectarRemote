@@ -193,3 +193,11 @@ debug-log { display: block; height: 16rem; overflow: auto; background: var(--inp
 
 .note { font-size: .85rem; line-height: 1.45; padding: .7rem .8rem; border-radius: 8px; border: 1px solid var(--warn); color: var(--text); background: color-mix(in srgb, var(--warn) 12%, transparent); }
 .note code { font-size: .8rem; }
+
+/* ---------- memory finder (temporary) ---------- */
+.mf-bar { display: flex; gap: .5rem; } .mf-bar .pbtn { flex: 1; }
+.mf-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.mf-table td { padding: .45rem .2rem; border-top: 1px solid var(--border); vertical-align: middle; }
+.mf-table td small { color: var(--muted); }
+.mf-table select { min-width: 0 !important; }
+#ed-save { width: 100%; }

@@ -17,6 +17,10 @@ export class BedLink extends EventTarget {
     this.presetShowMs = 30000;  // how long a preset counts as "moving" (base finishes it on its own)
     this.active = null;
     this.queue = Promise.resolve();
+    this.autoReconnect = true;
+    this._manual = false;
+    // coming back to the app (screen on, tab visible) → reconnect if the link dropped
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this._maybeReconnect(); });
   }
 
   get connected() { return this.mode === 'demo' ? !!this._demoConnected : !!this.char; }
@@ -63,17 +67,19 @@ export class BedLink extends EventTarget {
     return dev;
   }
 
-  async _connectDevice(dev) {
+  async _connectDevice(dev, tries = 3) {
     this.device = dev;
     localStorage.setItem('bed.deviceId', dev.id);
+    this._manual = false;
     dev.addEventListener('gattserverdisconnected', () => {
       this.char = null;
       this._halt();
       this.status('Disconnected');
       this.log('Bed disconnected', 'warn');
+      this._maybeReconnect();
     }, { once: true });
 
-    for (let attempt = 1; attempt <= 3; attempt++) {
+    for (let attempt = 1; attempt <= tries; attempt++) {
       try {
         this.status(`Connecting to ${dev.name} (try ${attempt})...`);
         const server = await dev.gatt.connect();
@@ -91,7 +97,21 @@ export class BedLink extends EventTarget {
     return false;
   }
 
+  // Reconnect to the bed we already have (no picker needed), backing off 1 s, 2 s, 4 s, 8 s.
+  async _maybeReconnect() {
+    if (this.mode !== 'real' || this.char || !this.device || this._manual || !this.autoReconnect || this._reconnecting) return;
+    this._reconnecting = true;
+    for (const wait of [1000, 2000, 4000, 8000]) {
+      await sleep(wait);
+      if (this.char || this._manual) break;
+      this.log('Reconnecting...');
+      if (await this._connectDevice(this.device, 1)) break;
+    }
+    this._reconnecting = false;
+  }
+
   async disconnect() {
+    this._manual = true;
     await this.stop();
     if (this.mode === 'demo') { this._demoConnected = false; this.status('Not connected'); return; }
     this.device?.gatt?.disconnect();
@@ -165,6 +185,17 @@ export class BedLink extends EventTarget {
     this.streamToken++;
     await this._sendStop();
     if (this.active?.id === id) this.presetTimer = setTimeout(() => this._setActive(null), this.presetShowMs);
+  }
+
+  // Stream a command for 500 ms then stop, without counting as movement (used for saving positions).
+  async burst(code) {
+    if (!this.connected) { this.status('Connect first'); return false; }
+    this._halt();
+    this._stream(frame(code));
+    await sleep(PRESET_MS);
+    this.streamToken++;
+    await this._sendStop();
+    return true;
   }
 
   async raw(bytes) {

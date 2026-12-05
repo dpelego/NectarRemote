@@ -1,4 +1,4 @@
-import { BUTTONS, frame, fromHex, toHex } from './commands.js';
+import { BUTTONS, frame, fromHex, toHex, SAVE_BIT, SAVABLE, MEMORY_CANDIDATES, hex8 } from './commands.js';
 import { BedLink } from './ble.js';
 import * as settings from './settings.js';
 import { THEMES, BUTTON_STYLES, themeById, effectiveStyle } from './themes.js';
@@ -49,6 +49,7 @@ function applyLook(s) {
   link.mode = s.demo ? 'demo' : 'real';
   link.maxMoveMs = s.maxHoldSec * 1000;
   link.presetShowMs = s.presetSec * 1000;
+  link.autoReconnect = s.autoReconnect;
   document.body.dataset.mode = s.moveMode;
   $('#sb-right').textContent = s.moveMode === 'hold' ? 'Hold mode' : 'Toggle mode';
 }
@@ -106,6 +107,7 @@ window.addEventListener('resize', fitPreviews);
 
 // ---------- remote ----------
 const labelOf = (s, b) => s.labels[b.id] || b.label;
+const codeOf = b => (b.memory ? settings.get().memCodes[b.id] : b.code);
 const iconOf = (s, b) => (b.id in s.icons ? s.icons[b.id] : b.icon);
 const PAIR_LABEL = { head: 'Head', foot: 'Foot', both: 'Both' };
 
@@ -126,7 +128,7 @@ function renderRemote(s) {
       grid.appendChild(el);
       continue;
     }
-    if (s.hidden.includes(id)) continue;
+    if (s.hidden.includes(id) || (b.memory && s.memCodes[id] == null)) continue;
     const el = document.createElement('bed-button');
     el.id = b.id;
     el.dataset.id = b.id;
@@ -149,14 +151,14 @@ function syncMotion(a) {
 
 document.addEventListener('bed-toggle', e => {
   const b = byId[e.detail.id];
-  if (link.active?.id === b.id) link.stop(); else link.start(b.id, b.code);
+  if (link.active?.id === b.id) link.stop(); else link.start(b.id, codeOf(b));
 });
-document.addEventListener('bed-start', e => { const b = byId[e.detail.id]; link.start(b.id, b.code); });
+document.addEventListener('bed-start', e => { const b = byId[e.detail.id]; link.start(b.id, codeOf(b)); });
 document.addEventListener('bed-end', () => link.stop());
 document.addEventListener('bed-preset', async e => {
   const b = byId[e.detail.id];
   if (settings.get().confirmPresets && !(await sure(`Move to ${labelOf(settings.get(), b)}?`, 'The bed will move on its own until it reaches this position.', 'Move'))) return;
-  link.preset(b.id, b.code);
+  link.preset(b.id, codeOf(b));
 });
 $('#stop').addEventListener('click', () => {
   if (settings.get().vibrate) navigator.vibrate?.([40, 40, 40]);
@@ -212,6 +214,8 @@ function renderSettings(s) {
   $('#set-presetsec').value = s.presetSec;
   document.querySelectorAll('input[name=movemode]').forEach(r => r.checked = r.value === s.moveMode);
   $('#set-demo').checked = s.demo;
+  $('#set-autoconnect').checked = s.autoConnect;
+  $('#set-autoreconnect').checked = s.autoReconnect;
   $('#set-debug').checked = s.debug;
 
   const list = $('#button-list');
@@ -222,7 +226,7 @@ function renderSettings(s) {
     row.innerHTML = `
       <label><input type="checkbox" ${s.hidden.includes(id) ? '' : 'checked'}></label>
       <button class="row-edit"><span class="row-ico">${iconOf(s, b) || '·'}</span><span>${labelOf(s, b)}
-        <small>${b.kind === 'hold' ? 'movement' : 'preset'}${b.confirmed ? ' · tested' : ''}</small></span></button>
+        <small>${b.memory ? (s.memCodes[id] == null ? 'memory · not set up yet (Debug → Memory finder)' : 'memory') : b.kind === 'hold' ? 'movement' : 'preset'}${b.confirmed ? ' · tested' : ''}</small></span></button>
       <span><button class="mini" data-dir="-1" ${i === 0 ? 'disabled' : ''}>▲</button><button class="mini" data-dir="1" ${i === s.order.length - 1 ? 'disabled' : ''}>▼</button></span>`;
     row.querySelector('input').addEventListener('change', e => {
       const hidden = e.target.checked ? s.hidden.filter(x => x !== id) : [...s.hidden, id];
@@ -299,6 +303,8 @@ function renderEditor(s) {
   $('#ed-label').placeholder = b.label;
   $('#ed-icon').textContent = iconOf(s, b) || 'None';
   $('#ed-show').checked = !s.hidden.includes(b.id);
+  const canSave = SAVABLE.includes(b.id) && codeOf(b) != null;
+  $('#ed-save-box').hidden = !canSave;
   $('#ed-kind').textContent = b.kind === 'hold' ? 'Movement button: runs until stopped (Toggle) or while held (Hold).' : 'Preset: one tap, the bed finishes the move on its own.';
 }
 $('#ed-label').addEventListener('change', e => {
@@ -316,6 +322,12 @@ $('#ed-reset').addEventListener('click', () => {
   settings.set({ labels, icons });
 });
 $('#ed-pick').addEventListener('click', () => { renderPicker(); showSettingsPage('icon-picker'); });
+$('#ed-save').addEventListener('click', async () => {
+  const s = settings.get(), b = byId[editingId], name = labelOf(s, b);
+  const ok = await sure(`Save to ${name}?`, `The bed's current position replaces what's stored in ${name}, the same as holding that button on the remote. Move the bed where you want it first.`, `Save to ${name}`);
+  if (!ok) return;
+  if (await link.burst(SAVE_BIT | codeOf(b))) tell('Saved', `Tap ${name} on the remote to check it returns here. Saving from the app is untested on your bed, so try it once before relying on it.`);
+});
 
 function renderPicker() {
   const q = $('#pk-search').value;
@@ -347,6 +359,8 @@ $('#set-presetsec').addEventListener('change', e => settings.set({ presetSec: Ma
 document.querySelectorAll('input[name=movemode]').forEach(r => r.addEventListener('change', () => { link.stop(); settings.set({ moveMode: r.value }); }));
 $('#set-demo').addEventListener('change', async e => { await link.disconnect(); settings.set({ demo: e.target.checked }); });
 $('#set-debug').addEventListener('change', e => settings.set({ debug: e.target.checked }));
+$('#set-autoconnect').addEventListener('change', e => settings.set({ autoConnect: e.target.checked }));
+$('#set-autoreconnect').addEventListener('change', e => settings.set({ autoReconnect: e.target.checked }));
 
 $('#export').addEventListener('click', async () => {
   const json = settings.exportJson();
@@ -465,7 +479,35 @@ $('#tb-delete').addEventListener('click', async () => {
 });
 
 // ---------- boot ----------
-$('#remember-note').hidden = !navigator.bluetooth || !!navigator.bluetooth.getDevices;
+const canRemember = !!navigator.bluetooth?.getDevices;
+$('#remember-note').hidden = !navigator.bluetooth || canRemember;
+$('#remember-status').textContent = !navigator.bluetooth ? 'No Bluetooth in this browser.' : canRemember
+  ? 'This Chrome remembers your bed, so the app can reconnect on its own when it opens.'
+  : 'This Chrome forgets your bed when the app closes, so you pick it once per launch. See below to fix that.';
+
+// ---------- TEMPORARY: Memory finder (Debug tab). Delete once M1/M2 are identified. ----------
+function renderMemFinder() {
+  const s = settings.get();
+  $('#mf-rows').innerHTML = MEMORY_CANDIDATES.map(c => {
+    const v = Object.entries(s.memCodes).find(([, code]) => code === c.code)?.[0] || '';
+    return `<tr><td><code>${hex8(c.code)}</code><br><small>${c.note}</small></td>
+      <td><button class="mini mf-go" data-code="${c.code}">Go</button></td>
+      <td><select class="mf-pick" data-code="${c.code}"><option value="">-</option>
+        <option value="mem1" ${v === 'mem1' ? 'selected' : ''}>Memory 1</option><option value="mem2" ${v === 'mem2' ? 'selected' : ''}>Memory 2</option></select></td></tr>`;
+  }).join('');
+  $('#mf-rows').querySelectorAll('.mf-go').forEach(b => b.addEventListener('click', () => link.preset('debug', Number(b.dataset.code))));
+  $('#mf-rows').querySelectorAll('.mf-pick').forEach(sel => sel.addEventListener('change', () => {
+    const memCodes = { ...settings.get().memCodes };
+    for (const k of Object.keys(memCodes)) if (memCodes[k] === Number(sel.dataset.code)) delete memCodes[k];
+    if (sel.value) memCodes[sel.value] = Number(sel.dataset.code);
+    settings.set({ memCodes });
+    renderMemFinder();
+  }));
+  $('#mf-status').textContent = `Memory 1: ${s.memCodes.mem1 != null ? hex8(s.memCodes.mem1) : 'not set'} · Memory 2: ${s.memCodes.mem2 != null ? hex8(s.memCodes.mem2) : 'not set'}`;
+}
+$('#mf-flat').addEventListener('click', () => link.preset('debug', byId.flat.code));
+$('#mf-stop').addEventListener('click', () => link.stop());
+renderMemFinder();
 function renderAll(s) { applyLook(s); renderRemote(s); renderSettings(s); }
 settings.subscribe(renderAll);
 renderAll(settings.get());
@@ -476,15 +518,15 @@ const run = new URLSearchParams(location.search).get('run');
 if (run) history.replaceState(null, '', location.pathname);   // a reload shouldn't re-run it
 
 (async () => {
-  const ok = await link.connect({ auto: true });   // remembered bed only; the picker needs a tap
+  const ok = settings.get().autoConnect || settings.get().demo ? await link.connect({ auto: true }) : false;   // remembered bed only; the picker needs a tap
   const b = run && byId[run];
-  if (!b) return;
-  if (ok) return link.preset(b.id, b.code);
+  if (!b || codeOf(b) == null) return;
+  if (ok) return link.preset(b.id, codeOf(b));
   const name = labelOf(settings.get(), b);
   const go = await ask({
     title: `Run ${name}?`,
     body: 'Tap below to connect to the bed and start. Chrome only opens the Bluetooth picker after a tap.',
     buttons: [{ label: `Connect and run ${name}`, value: true, kind: 'primary' }, { label: 'Not now', value: false }],
   });
-  if (go && await link.connect()) link.preset(b.id, b.code);
+  if (go && await link.connect()) link.preset(b.id, codeOf(b));
 })();

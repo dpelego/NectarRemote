@@ -21,7 +21,28 @@ export const BUTTONS = [
   { id: 'lounge', icon: '🛋️',     label: 'Lounge',     kind: 'preset', code: 0x00002000 },
   { id: 'tv', icon: '📺',         label: 'TV',         kind: 'preset', code: 0x00004000 },
   { id: 'anti-snore', icon: '😴', label: 'Anti-snore', kind: 'preset', code: 0x00008000 },
+  // Memory buttons: their codes are found with Debug → Memory finder and stored in settings.memCodes.
+  { id: 'mem1',       icon: '⭐', label: 'Memory 1',   kind: 'preset', code: null, memory: true },
+  { id: 'mem2',       icon: '🌙', label: 'Memory 2',   kind: 'preset', code: null, memory: true },
 ];
+
+// Saving the bed's current position into a slot = Flat bit + the slot's recall code (documented for Okin CST).
+export const SAVE_BIT = 0x08000000;
+export const SAVABLE = ['zero-g', 'lounge', 'tv', 'mem1', 'mem2'];
+
+// Candidate codes for finding the remote's M1/M2 (recall only: nothing is overwritten).
+export const MEMORY_CANDIDATES = [
+  { code: 0x00010000, note: 'Documented as "Memory M"' },
+  { code: 0x00002000, note: 'Lounge / Reading slot' },
+  { code: 0x00004000, note: 'Incline / TV slot' },
+  { code: 0x00008000, note: 'Anti-snore slot' },
+  { code: 0x00001000, note: 'Zero-G slot' },
+  { code: 0x00040000, note: 'Undocumented' }, { code: 0x00080000, note: 'Undocumented' },
+  { code: 0x00100000, note: 'Undocumented' }, { code: 0x00200000, note: 'Undocumented' },
+  { code: 0x00400000, note: 'Undocumented' }, { code: 0x04000000, note: 'Undocumented' },
+  { code: 0x10000000, note: 'Undocumented' }, { code: 0x20000000, note: 'Undocumented' },
+];
+export const hex8 = n => (n >>> 0).toString(16).toUpperCase().padStart(8, '0');
 
 export const STOP = 0x00000000;
 

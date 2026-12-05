@@ -3,6 +3,8 @@ import { BedLink } from './ble.js';
 import * as settings from './settings.js';
 import { THEMES, BUTTON_STYLES, themeById, effectiveStyle } from './themes.js';
 import './components/bed-button.js';
+import './components/bed-pair.js';
+import { EMOJI, searchEmoji } from './emoji.js';
 import './components/debug-log.js';
 
 const $ = sel => document.querySelector(sel);
@@ -19,6 +21,7 @@ function applyLook(s) {
   root.dataset.theme = theme.id;
   root.dataset.btnstyle = effectiveStyle(theme, s);
   root.dataset.icons = s.showIcons ? 'on' : 'off';
+  root.dataset.iconpos = s.iconPos;
   root.style.setProperty('--scale', s.scale);
   for (const el of document.querySelectorAll('body > .window [data-label], body > .stop [data-label], body > .nav [data-label]'))
     el.textContent = theme.labels[el.dataset.label] ?? DEFAULT_LABELS[el.dataset.label];
@@ -82,20 +85,46 @@ function fitPreviews() {
 window.addEventListener('resize', fitPreviews);
 
 // ---------- remote ----------
+const labelOf = (s, b) => s.labels[b.id] || b.label;
+const iconOf = (s, b) => (b.id in s.icons ? s.icons[b.id] : b.icon);
+const PAIR_LABEL = { head: 'Head', foot: 'Foot', both: 'Both' };
+
 function renderRemote(s) {
   const grid = $('#buttons');
   grid.innerHTML = '';
+  grid.dataset.layout = s.layout;
+  const pairsDone = new Set();
   for (const id of s.order) {
-    if (s.hidden.includes(id)) continue;
     const b = byId[id];
+    if (s.layout !== 'buttons' && b.kind === 'hold') {
+      const motor = id.split('-')[0];
+      const upId = `${motor}-up`, downId = `${motor}-down`;
+      if (pairsDone.has(motor) || (s.hidden.includes(upId) && s.hidden.includes(downId))) continue;
+      pairsDone.add(motor);
+      const el = document.createElement('bed-pair');
+      Object.assign(el.dataset, { up: upId, down: downId, layout: s.layout, label: PAIR_LABEL[motor], icon: s.showIcons ? iconOf(s, byId[upId]) : '' });
+      grid.appendChild(el);
+      continue;
+    }
+    if (s.hidden.includes(id)) continue;
     const el = document.createElement('bed-button');
     el.id = b.id;
     el.dataset.id = b.id;
     el.setAttribute('kind', b.kind);
     el.className = 'btn ' + (b.kind === 'hold' ? 'move' : 'preset');
-    el.innerHTML = `<span class="ico">${b.icon}</span><span class="lbl">${b.label}</span>`;
+    const ico = iconOf(s, b);
+    el.innerHTML = `${ico ? `<span class="ico">${ico}</span>` : ''}<span class="lbl">${labelOf(s, b)}</span>`;
     grid.appendChild(el);
   }
+  syncMotion(link.active);
+}
+
+function syncMotion(a) {
+  document.body.dataset.motion = a ? a.kind : '';
+  document.querySelectorAll('bed-button').forEach(el => el.classList.toggle('active', !!a && el.dataset.id === a.id));
+  document.querySelectorAll('bed-pair').forEach(el => {
+    el.dataset.state = a && a.id === el.dataset.up ? 'up' : a && a.id === el.dataset.down ? 'down' : '';
+  });
 }
 
 document.addEventListener('bed-toggle', e => {
@@ -113,12 +142,8 @@ $('#stop').addEventListener('click', () => {
   if (settings.get().vibrate) navigator.vibrate?.([40, 40, 40]);
   link.stop();
 });
-// motion state → lit button + STOP visibility (CSS reads body[data-motion])
-link.addEventListener('motion', e => {
-  const a = e.detail;
-  document.body.dataset.motion = a ? a.kind : '';
-  document.querySelectorAll('bed-button').forEach(el => el.classList.toggle('active', !!a && el.dataset.id === a.id));
-});
+// motion state → lit button / rocker tilt / slider position + STOP visibility
+link.addEventListener('motion', e => syncMotion(e.detail));
 $('#connect').addEventListener('click', () => link.connected ? link.disconnect() : link.connect());
 $('#pick').addEventListener('click', () => link.connect({ pick: true }));
 
@@ -155,9 +180,6 @@ function fillSelect(sel, options, value) {
 
 function renderSettings(s) {
   const theme = themeById(s.theme);
-  fillSelect($('#set-btnstyle'), { auto: `Theme default (${BUTTON_STYLES.find(b => b.id === theme.defaultStyle)?.name || 'theme'})`,
-    ...Object.fromEntries(BUTTON_STYLES.map(b => [b.id, b.name])) }, s.buttonStyle || 'auto');
-  $('#set-btnstyle').disabled = theme.style === 'theme';
   $('#style-locked').hidden = theme.style !== 'theme';
   $('#set-icons').checked = s.showIcons;
   renderThemeGrid(s);
@@ -177,13 +199,15 @@ function renderSettings(s) {
     const b = byId[id];
     const row = document.createElement('li');
     row.innerHTML = `
-      <label><input type="checkbox" ${s.hidden.includes(id) ? '' : 'checked'}> ${b.label}
-        <small>${b.kind === 'hold' ? 'hold' : 'preset'}${b.confirmed ? ' · tested' : ''}</small></label>
+      <label><input type="checkbox" ${s.hidden.includes(id) ? '' : 'checked'}></label>
+      <button class="row-edit"><span class="row-ico">${iconOf(s, b) || '·'}</span><span>${labelOf(s, b)}
+        <small>${b.kind === 'hold' ? 'movement' : 'preset'}${b.confirmed ? ' · tested' : ''}</small></span></button>
       <span><button class="mini" data-dir="-1" ${i === 0 ? 'disabled' : ''}>▲</button><button class="mini" data-dir="1" ${i === s.order.length - 1 ? 'disabled' : ''}>▼</button></span>`;
     row.querySelector('input').addEventListener('change', e => {
       const hidden = e.target.checked ? s.hidden.filter(x => x !== id) : [...s.hidden, id];
       settings.set({ hidden });
     });
+    row.querySelector('.row-edit').addEventListener('click', () => openEditor(id));
     row.querySelectorAll('.mini').forEach(btn => btn.addEventListener('click', () => {
       const order = [...s.order];
       const j = i + Number(btn.dataset.dir);
@@ -192,10 +216,80 @@ function renderSettings(s) {
     }));
     list.appendChild(row);
   });
+  if (editingId) renderEditor(s);
+
+  const locked = theme.style === 'theme';
+  $('#style-grid').hidden = locked;
+  $('#iconpos-row').hidden = locked;
+  $('#set-iconpos').value = s.iconPos;
+  document.querySelectorAll('input[name=layout]').forEach(r => r.checked = r.value === s.layout);
+  renderStyleGrid(s, theme);
 }
 
+// ---------- button style gallery ----------
+function renderStyleGrid(s, theme) {
+  const grid = $('#style-grid');
+  const current = effectiveStyle(theme, s);
+  if (grid.dataset.theme !== theme.id) {
+    grid.innerHTML = BUTTON_STYLES.map(st => `<div class="style-tile" role="button" tabindex="0" data-style="${st.id}">
+      <div class="style-demo" data-btnstyle="${st.id}"><div class="grid"><div class="btn move"><span class="ico">⬆️</span><span class="lbl">Head</span></div>
+      <div class="btn preset"><span class="ico">🛏️</span><span class="lbl">Flat</span></div></div></div><span class="sname">${st.name}${st.id === theme.defaultStyle ? ' · default' : ''}</span></div>`).join('');
+    grid.querySelectorAll('.style-tile').forEach(t => t.addEventListener('click', () => settings.set({ buttonStyle: t.dataset.style === theme.defaultStyle ? 'auto' : t.dataset.style })));
+    grid.dataset.theme = theme.id;
+  }
+  grid.querySelectorAll('.style-tile').forEach(t => t.classList.toggle('current', t.dataset.style === current));
+}
+
+// ---------- button editor + icon picker ----------
+let editingId = null, pickerCat = Object.keys(EMOJI)[0];
+function openEditor(id) { editingId = id; renderEditor(settings.get()); showSettingsPage('edit-button'); }
+function renderEditor(s) {
+  const b = byId[editingId];
+  $('#ed-title').textContent = labelOf(s, b);
+  $('#ed-label').value = labelOf(s, b);
+  $('#ed-label').placeholder = b.label;
+  $('#ed-icon').textContent = iconOf(s, b) || 'None';
+  $('#ed-show').checked = !s.hidden.includes(b.id);
+  $('#ed-kind').textContent = b.kind === 'hold' ? 'Movement button: runs until stopped (Toggle) or while held (Hold).' : 'Preset: one tap, the bed finishes the move on its own.';
+}
+$('#ed-label').addEventListener('change', e => {
+  const s = settings.get(), v = e.target.value.trim(), labels = { ...s.labels };
+  if (!v || v === byId[editingId].label) delete labels[editingId]; else labels[editingId] = v;
+  settings.set({ labels });
+});
+$('#ed-show').addEventListener('change', e => {
+  const s = settings.get();
+  settings.set({ hidden: e.target.checked ? s.hidden.filter(x => x !== editingId) : [...s.hidden, editingId] });
+});
+$('#ed-reset').addEventListener('click', () => {
+  const s = settings.get(), labels = { ...s.labels }, icons = { ...s.icons };
+  delete labels[editingId]; delete icons[editingId];
+  settings.set({ labels, icons });
+});
+$('#ed-pick').addEventListener('click', () => { renderPicker(); showSettingsPage('icon-picker'); });
+
+function renderPicker() {
+  const q = $('#pk-search').value;
+  $('#pk-tabs').innerHTML = Object.keys(EMOJI).map(c => `<button class="chip ${c === pickerCat && !q ? 'on' : ''}" data-cat="${c}">${c}</button>`).join('');
+  $('#pk-tabs').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { pickerCat = c.dataset.cat; $('#pk-search').value = ''; renderPicker(); }));
+  const items = q ? searchEmoji(q) : EMOJI[pickerCat];
+  const current = iconOf(settings.get(), byId[editingId]);
+  $('#pk-grid').innerHTML = items.length ? items.map(it => `<button class="emo ${it.e === current ? 'on' : ''}" title="${it.k}">${it.e}</button>`).join('')
+    : '<p class="hint">No icons match.</p>';
+  $('#pk-grid').querySelectorAll('.emo').forEach(btn => btn.addEventListener('click', () => setIcon(btn.textContent)));
+}
+function setIcon(icon) {
+  const s = settings.get();
+  settings.set({ icons: { ...s.icons, [editingId]: icon } });
+  history.back();   // back to the editor
+}
+$('#pk-search').addEventListener('input', renderPicker);
+$('#pk-none').addEventListener('click', () => setIcon(''));
+
+
 $('#set-icons').addEventListener('change', e => settings.set({ showIcons: e.target.checked }));
-$('#set-btnstyle').addEventListener('change', e => settings.set({ buttonStyle: e.target.value }));
+$('#set-iconpos').addEventListener('change', e => settings.set({ iconPos: e.target.value }));
+document.querySelectorAll('input[name=layout]').forEach(r => r.addEventListener('change', () => { link.stop(); settings.set({ layout: r.value }); }));
 $('#set-scale').addEventListener('input', e => settings.set({ scale: Number(e.target.value) }));
 $('#set-vibrate').addEventListener('change', e => settings.set({ vibrate: e.target.checked }));
 $('#set-confirm').addEventListener('change', e => settings.set({ confirmPresets: e.target.checked }));

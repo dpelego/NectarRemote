@@ -51,7 +51,7 @@
   <section id="settings" hidden>
     <div class="settings-home">
       <button class="card" data-page="appearance"><span class="card-icon">🎨</span><span class="card-text"><b>Appearance</b><small>Theme, button style, size</small></span></button>
-      <button class="card" data-page="buttons"><span class="card-icon">🔘</span><span class="card-text"><b>Buttons</b><small>Show, hide and reorder</small></span></button>
+      <button class="card" data-page="buttons"><span class="card-icon">🔘</span><span class="card-text"><b>Buttons</b><small>Labels, icons, show, hide and reorder</small></span></button>
       <button class="card" data-page="behavior"><span class="card-icon">⚙️</span><span class="card-text"><b>Behavior</b><small>Toggle or hold, vibration, safety cut-off</small></span></button>
       <button class="card" data-page="pair"><span class="card-icon">🔗</span><span class="card-text"><b>Pair a bed</b><small>Connect a new phone or bed</small></span></button>
       <button class="card" data-page="advanced"><span class="card-icon">🧪</span><span class="card-text"><b>Advanced</b><small>Demo mode, Debug tab</small></span></button>
@@ -62,20 +62,29 @@
       <h2><button class="back" aria-label="Back">‹</button> Appearance</h2>
       <h3>Theme</h3>
       <div id="theme-grid" class="theme-grid"></div>
-      <h3>Buttons and size</h3>
+      <h3>Controls</h3>
       <fieldset>
-        <label>Button style <select id="set-btnstyle"></select></label>
-        <p class="hint" id="style-locked" hidden>This theme draws its own buttons, so button style doesn't apply.</p>
+        <div class="radio-cards three">
+          <label class="radio-card"><input type="radio" name="layout" value="buttons"><span><b>Buttons</b><small>Up and down buttons</small></span></label>
+          <label class="radio-card"><input type="radio" name="layout" value="rocker"><span><b>Rocker</b><small>One see-saw per motor</small></span></label>
+          <label class="radio-card"><input type="radio" name="layout" value="slider"><span><b>Slider</b><small>Drag up or down</small></span></label>
+        </div>
         <label class="check"><input id="set-icons" type="checkbox"> Show icons on buttons</label>
+        <label id="iconpos-row">Icon position <select id="set-iconpos">
+          <option value="top">Above the label</option><option value="left">Left of the label</option>
+          <option value="right">Right of the label</option><option value="bottom">Below the label</option></select></label>
         <label>Size <span id="scale-val"></span>
           <input id="set-scale" type="range" min="0.8" max="1.6" step="0.05"></label>
       </fieldset>
+      <h3>Button style</h3>
+      <p class="hint" id="style-locked" hidden>This theme draws its own buttons. Pick Dark, Light, Synthwave or Frosted glass to choose a button style.</p>
+      <div id="style-grid" class="style-grid"></div>
     </div>
 
     <div class="settings-page" data-page="buttons" hidden>
       <h2><button class="back" aria-label="Back">‹</button> Buttons</h2>
       <fieldset>
-        <p class="hint">Tick to show, arrows to reorder. STOP is always shown on the remote.</p>
+        <p class="hint">Tick to show, tap a name to change its label or icon, arrows to reorder.</p>
         <ul id="button-list" class="button-list"></ul>
       </fieldset>
     </div>
@@ -125,6 +134,24 @@
         <button id="import">Import settings</button>
         <button id="reset" class="danger">Reset to defaults</button>
       </fieldset>
+    </div>
+    <div class="settings-page" data-page="edit-button" hidden>
+      <h2><button class="back" aria-label="Back">‹</button> <span id="ed-title">Button</span></h2>
+      <fieldset>
+        <label>Label <input id="ed-label" maxlength="24"></label>
+        <label>Icon <button id="ed-pick" class="pbtn icon-pick"><span id="ed-icon"></span> Change</button></label>
+        <label class="check"><input id="ed-show" type="checkbox"> Show on the remote</label>
+        <p class="hint" id="ed-kind"></p>
+        <button id="ed-reset" class="pbtn">Reset label and icon</button>
+      </fieldset>
+    </div>
+
+    <div class="settings-page" data-page="icon-picker" hidden>
+      <h2><button class="back" aria-label="Back">‹</button> Choose an icon</h2>
+      <input id="pk-search" type="search" placeholder="Search: moon, foot, rocket..." class="pk-search">
+      <div id="pk-tabs" class="chips"></div>
+      <div id="pk-grid" class="emo-grid"></div>
+      <button id="pk-none" class="pbtn">No icon</button>
     </div>
   </section>
 

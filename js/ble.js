@@ -18,7 +18,7 @@ export class BedLink extends EventTarget {
     this.active = null;
     this.queue = Promise.resolve();
     this.autoReconnect = true;
-    this.presetStop = 'zeros';  // how STOP interrupts a running preset (see Debug → Stop tester)
+    this.presetStop = 'repeat';  // how STOP interrupts a running preset (see Debug → Stop tester)
     this.lastPreset = 0;
     this._manual = false;
     // coming back to the app (screen on, tab visible) → reconnect if the link dropped
@@ -228,7 +228,7 @@ export class BedLink extends EventTarget {
   // Ways to interrupt a preset the base is driving on its own. Which one works is found with Debug → Stop tester.
   static STOP_METHODS = {
     zeros:    { label: 'Stop frames for 1 s', code: () => STOP, ms: 1000 },
-    repeat:   { label: 'Send the same preset again', code: l => l.lastPreset, ms: 300 },
+    repeat:   { label: 'Send the same preset again', code: l => l.lastPreset, ms: 500 },
     headdown: { label: 'Short Head down tap', code: () => 0x02, ms: 300 },
     headup:   { label: 'Short Head up tap', code: () => 0x01, ms: 300 },
     footdown: { label: 'Short Foot down tap', code: () => 0x08, ms: 300 },

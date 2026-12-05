@@ -13,7 +13,7 @@ export const DEFAULTS = {
   labels: {},            // custom button labels by id
   icons: {},             // custom icons by id ('' = no icon)
   customThemes: [],      // see js/custom-themes.js
-  presetStop: 'zeros',   // how STOP interrupts a running preset (Debug → Stop tester)
+  stopMethod: 'repeat',  // how STOP interrupts a running preset: re-sending the preset code (found 2026-12-04)
   autoConnect: true,     // connect to the remembered bed when the app opens
   autoReconnect: true,   // reconnect by itself if the connection drops
   scale: 1,

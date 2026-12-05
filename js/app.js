@@ -51,7 +51,7 @@ function applyLook(s) {
   link.maxMoveMs = s.maxHoldSec * 1000;
   link.presetShowMs = s.presetSec * 1000;
   link.autoReconnect = s.autoReconnect;
-  link.presetStop = s.presetStop;
+  link.presetStop = s.stopMethod;
   document.body.dataset.mode = s.moveMode;
   $('#sb-right').textContent = s.moveMode === 'hold' ? 'Hold mode' : 'Toggle mode';
 }
@@ -159,6 +159,7 @@ document.addEventListener('bed-start', e => { const b = byId[e.detail.id]; link.
 document.addEventListener('bed-end', () => link.stop());
 document.addEventListener('bed-preset', async e => {
   const b = byId[e.detail.id];
+  if (link.active?.id === b.id) { link.stop(); return; }   // tapping a running preset again stops it
   if (settings.get().confirmPresets && !(await sure(`Move to ${labelOf(settings.get(), b)}?`, 'The bed will move on its own until it reaches this position.', 'Move'))) return;
   link.preset(b.id, codeOf(b));
 });
@@ -611,9 +612,9 @@ $('#remember-status').textContent = !navigator.bluetooth ? 'No Bluetooth in this
 function renderStopTester(s) {
   const M = BedLink.STOP_METHODS;
   $('#st-rows').innerHTML = Object.entries(M).map(([k, m]) => `<div class="st-row"><span>${m.label}</span>
-    <button class="mini st-try" data-m="${k}">Try</button><button class="mini st-use ${s.presetStop === k ? 'on' : ''}" data-m="${k}">${s.presetStop === k ? 'In use' : 'Use'}</button></div>`).join('');
+    <button class="mini st-try" data-m="${k}">Try</button><button class="mini st-use ${s.stopMethod === k ? 'on' : ''}" data-m="${k}">${s.stopMethod === k ? 'In use' : 'Use'}</button></div>`).join('');
   $('#st-rows').querySelectorAll('.st-try').forEach(b => b.addEventListener('click', () => link.tryStop(b.dataset.m)));
-  $('#st-rows').querySelectorAll('.st-use').forEach(b => b.addEventListener('click', () => settings.set({ presetStop: b.dataset.m })));
+  $('#st-rows').querySelectorAll('.st-use').forEach(b => b.addEventListener('click', () => settings.set({ stopMethod: b.dataset.m })));
 }
 $('#st-zg').addEventListener('click', () => link.preset('debug', byId['zero-g'].code));
 $('#st-flat').addEventListener('click', () => link.preset('debug', byId.flat.code));

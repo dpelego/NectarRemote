@@ -195,11 +195,48 @@ link.addEventListener('motion', e => syncMotion(e.detail));
 $('#connect').addEventListener('click', () => link.connected ? link.disconnect() : link.connect());
 $('#pick').addEventListener('click', () => link.connect({ pick: true }));
 
+// ---------- beds: list, rename, use, forget, quick switch ----------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function renderBeds() {
+  if ($('#bed-list').contains(document.activeElement)) return;   // don't yank the field while a name is being typed
+  const beds = link.beds, active = link.activeId;
+  $('#bed-list').innerHTML = beds.map(b => {
+    const on = b.id === active && link.connected;
+    return `<div class="bed-row" data-id="${esc(b.id)}">
+      <input class="bed-nick" value="${esc(b.nick)}" placeholder="${esc(b.name)}" aria-label="Name for ${esc(b.name)}" maxlength="30">
+      <small>${esc(b.name)}${on ? ' · <span class="bed-on">connected</span>' : b.id === active ? ' · current bed' : ''}</small>
+      <span class="bed-actions">${on ? '' : '<button class="mini bed-use">Use</button>'}<button class="mini bed-forget">Forget</button></span>
+    </div>`;
+  }).join('');
+  $('#bed-list').querySelectorAll('.bed-row').forEach(row => {
+    const id = row.dataset.id, inp = row.querySelector('.bed-nick');
+    inp.addEventListener('change', () => {
+      link.rename(id, inp.value);
+      if (id === link.activeId && link.connected) link.status(`Connected: ${link.nameOf(id)}`);
+    });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+    row.querySelector('.bed-use')?.addEventListener('click', () => link.use(id));
+    row.querySelector('.bed-forget').addEventListener('click', async () => {
+      if (await sure(`Forget ${link.nameOf(id)}?`, 'This removes it from the app on this phone. The Bluetooth pairing stays, so you can add it again any time.', 'Forget', 'danger')) link.forget(id);
+    });
+  });
+  $('#bed-switch').hidden = beds.length < 2 || settings.get().demo;
+}
+link.addEventListener('beds', renderBeds);
+$('#bed-switch').addEventListener('click', async () => {
+  const active = link.activeId;
+  const id = await ask({ title: 'Which bed?', body: 'Switching disconnects the current bed first.',
+    buttons: [...link.beds.map(b => ({ label: (b.id === active && link.connected ? '✓ ' : '') + link.nameOf(b.id), value: b.id, kind: b.id === active ? 'primary' : '' })), { label: 'Cancel', value: null }] });
+  if (id) link.use(id);
+});
+renderBeds();
+
 link.addEventListener('status', e => {
   $('#status').textContent = e.detail;
   $('#sb-left').textContent = link.connected ? 'Connected' : 'Ready';
   $('#connect').textContent = link.connected ? 'Disconnect' : 'Connect';
   document.body.classList.toggle('is-connected', link.connected);
+  renderBeds();
 });
 
 // ---------- tabs ----------

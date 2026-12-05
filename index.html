@@ -40,7 +40,7 @@
 
 <div class="connbar">
   <span id="status" class="status">Not connected</span>
-  <button id="connect" class="small">Connect</button>
+  <span class="connbtns"><button id="bed-switch" class="small" hidden>Switch bed</button><button id="connect" class="small">Connect</button></span>
 </div>
 
 <main>
@@ -53,7 +53,7 @@
       <button class="card" data-page="appearance"><span class="card-icon">🎨</span><span class="card-text"><b>Appearance</b><small>Theme, button style, size</small></span></button>
       <button class="card" data-page="buttons"><span class="card-icon">🔘</span><span class="card-text"><b>Buttons</b><small>Labels, icons, show, hide and reorder</small></span></button>
       <button class="card" data-page="behavior"><span class="card-icon">⚙️</span><span class="card-text"><b>Behavior</b><small>Toggle or hold, vibration, safety cut-off</small></span></button>
-      <button class="card" data-page="pair"><span class="card-icon">🔗</span><span class="card-text"><b>Connection</b><small>Auto-connect, reconnect, pair a bed</small></span></button>
+      <button class="card" data-page="pair"><span class="card-icon">🔗</span><span class="card-text"><b>Beds &amp; connection</b><small>Your beds and names, auto-connect, pairing</small></span></button>
       <button class="card" data-page="advanced"><span class="card-icon">🧪</span><span class="card-text"><b>Advanced</b><small>Demo mode, Debug tab</small></span></button>
       <button class="card" data-page="backup"><span class="card-icon">💾</span><span class="card-text"><b>Backup</b><small>Copy, import or reset settings</small></span></button>
     </div>
@@ -112,7 +112,14 @@
     </div>
 
     <div class="settings-page" data-page="pair" hidden>
-      <h2><button class="back" aria-label="Back">‹</button> Connection</h2>
+      <h2><button class="back" aria-label="Back">‹</button> Beds &amp; connection</h2>
+      <h3>Your beds</h3>
+      <fieldset>
+        <div id="bed-list"></div>
+        <button id="pick" class="pbtn">Add a bed</button>
+        <p class="hint">Names are only saved on this phone. Adding a bed opens Chrome's list of nearby beds; a bed that another app or phone is connected to won't show up there until it disconnects.</p>
+      </fieldset>
+      <h3>Connection</h3>
       <fieldset>
         <label class="check"><input id="set-autoconnect" type="checkbox"> Connect automatically when the app opens</label>
         <label class="check"><input id="set-autoreconnect" type="checkbox"> Reconnect by itself if the connection drops</label>
@@ -126,9 +133,9 @@
           <li>Unplug the bed for 30 seconds, then plug it back in. The base only accepts new phones for a minute or so after power-up.</li>
           <li>Right away, in nRF Connect tap <b>Scan</b>, then <b>⋮</b> next to the bed (<b>OKIN-</b> plus six digits) → <b>Bond</b>. Accept the pairing prompt. It should now say <b>BONDED</b>.</li>
           <li>Two beds nearby? Bonding only works on the bed you just power-cycled, so if it fails, try the other OKIN name.</li>
-          <li>Come back here, tap <b>Pair / pick bed</b> and choose the same <b>OKIN-…</b> name.</li>
+          <li>In nRF Connect, tap <b>Disconnect</b>. While nRF Connect is connected, the bed stays hidden from Chrome.</li>
+          <li>Come back here, tap <b>Add a bed</b> above and choose the same <b>OKIN-…</b> name.</li>
         </ol>
-        <button id="pick" class="pbtn">Pair / pick bed</button>
         <div id="remember-note" class="note" hidden>
           <b>This Chrome can't remember your bed yet</b>, so you pick it each time the app opens, and home-screen shortcuts ask for a tap first.
           To fix it: open <code>chrome://flags</code>, enable <b>Use the new permissions backend for Web Bluetooth</b>

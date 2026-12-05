@@ -226,3 +226,14 @@ select, input:not([type=checkbox]):not([type=range]):not([type=radio]), textarea
 /* not connected: make it obvious */
 body:not(.is-connected) .connbar .status { color: var(--warn); font-weight: 600; }
 body:not(.is-connected) .connbar .status::before { content: '● '; }
+
+/* ---------- beds list ---------- */
+.connbtns { display: flex; gap: .4rem; flex-shrink: 0; }
+#bed-list { display: flex; flex-direction: column; gap: .6rem; margin-bottom: .8rem; }
+#bed-list:empty::before { content: 'No beds yet. Tap Add a bed.'; color: var(--muted); font-size: .85rem; }
+.bed-row { display: grid; grid-template-columns: 1fr auto; gap: .35rem .6rem; align-items: center; padding: .6rem 0; border-top: 1px solid var(--border); }
+.bed-row:first-child { border-top: 0; }
+.bed-row input { min-width: 0; width: 100%; }
+.bed-row small { grid-column: 1; color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
+.bed-row .bed-on { color: var(--ok); font-weight: 600; }
+.bed-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: .35rem; }

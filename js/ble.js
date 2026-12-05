@@ -23,6 +23,35 @@ export class BedLink extends EventTarget {
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this._maybeReconnect(); });
   }
 
+  // ---------- known beds (this phone's list, with local nicknames) ----------
+  // stored as [{ id, name, nick }]; id is Chrome's per-site device id, name comes from the base
+  get beds() { try { return JSON.parse(localStorage.getItem('bed.beds')) || []; } catch { return []; } }
+  _saveBeds(list) { localStorage.setItem('bed.beds', JSON.stringify(list)); this.dispatchEvent(new Event('beds')); }
+  get activeId() { return localStorage.getItem('bed.deviceId'); }
+  nameOf(id, fallback = 'bed') { const b = this.beds.find(x => x.id === id); return b?.nick || b?.name || fallback; }
+  rename(id, nick) { this._saveBeds(this.beds.map(b => (b.id === id ? { ...b, nick: nick.trim() } : b))); }
+  _remember(dev) {
+    const list = this.beds, i = list.findIndex(b => b.id === dev.id);
+    if (i < 0) list.push({ id: dev.id, name: dev.name || 'OKIN', nick: '' }); else list[i].name = dev.name || list[i].name;
+    this._saveBeds(list);
+  }
+  async forget(id) {
+    if (this.device?.id === id) await this.disconnect();
+    try { (await navigator.bluetooth?.getDevices?.())?.find(d => d.id === id)?.forget?.(); } catch {}
+    if (this.activeId === id) localStorage.removeItem('bed.deviceId');
+    this._saveBeds(this.beds.filter(b => b.id !== id));
+  }
+  // Switch to another known bed. Needs getDevices() (the Chrome flag); otherwise falls back to the picker.
+  async use(id) {
+    if (this.device?.id === id && this.char) return true;
+    if (this.device) await this.disconnect();
+    localStorage.setItem('bed.deviceId', id);
+    const dev = (await navigator.bluetooth?.getDevices?.())?.find(d => d.id === id);
+    if (!dev) return this.connect({ pick: true });
+    await this._waitForAdvert(dev);
+    return this._connectDevice(dev);
+  }
+
   get connected() { return this.mode === 'demo' ? !!this._demoConnected : !!this.char; }
 
   log(msg, level = 'info') { this.dispatchEvent(new CustomEvent('log', { detail: { msg, level, t: new Date() } })); }
@@ -78,15 +107,19 @@ export class BedLink extends EventTarget {
     const id = localStorage.getItem('bed.deviceId');
     const devices = await navigator.bluetooth.getDevices();
     const dev = devices.find(d => d.id === id) || null;
-    this.log(dev ? `Remembered bed: ${dev.name}` : 'No remembered bed');
+    this.log(dev ? `Remembered bed: ${this.nameOf(dev.id, dev.name)}` : 'No remembered bed');
     return dev;
   }
 
   async _connectDevice(dev, tries = 3) {
+    if (this.device && this.device !== dev && this.char) await this.disconnect();
     this.device = dev;
     localStorage.setItem('bed.deviceId', dev.id);
+    this._remember(dev);
     this._manual = false;
+    const name = this.nameOf(dev.id, dev.name);
     dev.addEventListener('gattserverdisconnected', () => {
+      if (this.device !== dev) return;   // an old bed we switched away from
       this.char = null;
       this._halt();
       this.status('Disconnected');
@@ -96,12 +129,12 @@ export class BedLink extends EventTarget {
 
     for (let attempt = 1; attempt <= tries; attempt++) {
       try {
-        this.status(`Connecting to ${dev.name} (try ${attempt})...`);
+        this.status(`Connecting to ${name} (try ${attempt})...`);
         const server = await dev.gatt.connect();
         const svc = await server.getPrimaryService(SERVICE);
         this.char = await svc.getCharacteristic(WRITE_CHAR);
-        this.status(`Connected: ${dev.name}`);
-        this.log(`Connected to ${dev.name}`);
+        this.status(`Connected: ${name}`);
+        this.log(`Connected to ${name} (${dev.name})`);
         return true;
       } catch (e) {
         this.log(`Attempt ${attempt} failed: ${e.message}`, 'warn');
@@ -132,6 +165,7 @@ export class BedLink extends EventTarget {
     if (this.mode === 'demo') { this._demoConnected = false; this.status('Not connected'); return; }
     this.device?.gatt?.disconnect();
     this.char = null;
+    this.status('Not connected');
   }
 
   // ---------- writing ----------

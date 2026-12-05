@@ -3,7 +3,7 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Version code = GitHub Actions run number, so every build installs over the last one.
+// Version code = GitHub Actions run number, so every (signed) build installs over the last one.
 val runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
 
 android {

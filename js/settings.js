@@ -3,19 +3,10 @@ import { BUTTONS } from './commands.js';
 
 const KEY = 'bed.settings.v1';
 
-export const THEMES = {
-  dark: 'Dark',
-  night: 'Night (red)',
-  light: 'Light',
-  xp: 'Windows XP',
-  terminal: 'Terminal',
-};
-
-export const BUTTON_STYLES = { rounded: 'Rounded', square: 'Square', pill: 'Pill' };
-
 export const DEFAULTS = {
   theme: 'dark',
-  buttonStyle: 'rounded',
+  buttonStyle: 'auto',   // 'auto' = the theme's default style
+  showIcons: true,
   scale: 1,
   vibrate: true,
   moveMode: 'toggle',   // 'toggle' | 'hold'

@@ -1,0 +1,23 @@
+@scope ([data-theme="mac"]) to ([data-theme]) {
+  :scope { --font: Charcoal, Chicago, "Geneva", "Helvetica Neue", sans-serif; --bg: repeating-linear-gradient(45deg, #9aa0b3 0 2px, #a3a9bc 2px 4px);
+    --panel: #dddddd; --border: #000; --input: #fff; --text: #000; --muted: #444; --bar: #ddd; --bar-text: #000;
+    --btn: #e4e4e4; --btn-text: #000; --btn-preset: #e4e4e4; --btn-preset-text: #000; --accent: #333; --accent-text: #fff;
+    --stop: #e4e4e4; --stop-text: #000; --ok: #000; --warn: #000; --radius: 7px; }
+  .window { margin: .6rem .6rem 0; background: #ddd; border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.35); }
+  .titlebar { position: relative; justify-content: center; padding: .3rem; font-size: .85rem; background: repeating-linear-gradient(#ddd 0 1px, #999 1px 2px); }
+  .titlebar .title { background: #ddd; padding: 0 .6rem; }
+  .titlebar .winctl { display: block; position: absolute; left: .6rem; top: 50%; transform: translateY(-50%); width: .8rem; height: .8rem; border: 1px solid #000; background: #ddd; font-size: 0; }
+  .titlebar .winctl i { display: none; }
+  .badge { background: #000; color: #fff; }
+  .connbar { justify-content: center; background: #ddd; border-bottom: 1px solid #999; font-size: .78rem; color: #333; }
+  .is-connected .connbar .status { color: #000; }
+  .btn { background: linear-gradient(#f4f4f4, #d4d4d4); border: 1px solid #000; border-radius: 7px; color: #000; font-weight: 700; font-size: .95rem;
+    box-shadow: inset 1px 1px #fff, inset -1px -1px #999; }
+  .btn.preset { border-width: 3px; border-radius: 9px; }
+  .btn:active, .btn.active { background: #333; color: #fff; }
+  .stop { border: 3px solid #000; border-radius: 10px; outline: 1px solid #000; outline-offset: 2px; background: linear-gradient(#f4f4f4, #d4d4d4); }
+  .nav { background: #ddd; border-top: 1px solid #000; }
+  .nav button { color: #000; font-weight: 700; font-size: .85rem; }
+  .nav button.active { background: #333; color: #fff; box-shadow: none; }
+  fieldset, .card { background: #eee; border: 1px solid #000; border-radius: 0; box-shadow: 1px 1px 0 #000; }
+}

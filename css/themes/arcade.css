@@ -1,0 +1,22 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/bungee@5/index.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/press-start-2p@5/index.css");
+@scope ([data-theme="arcade"]) to ([data-theme]) {
+  :scope { --font: Bungee, Impact, sans-serif; --bg: #0c0c12; --panel: #17171f; --border: #33334a; --input: #000; --text: #fff; --muted: #9a9ab0;
+    --bar: linear-gradient(#ffcf33, #ff7a1a); --bar-text: #2a0a00; --btn: #2c7be5; --btn-text: #fff; --btn-preset: #ffb400; --btn-preset-text: #2a1a00;
+    --accent: #e3262f; --accent-text: #fff; --stop: #e3262f; --stop-text: #fff; --ok: #8f8; --warn: #ffcf33; --radius: 40px; }
+  .titlebar { margin: .7rem; justify-content: center; border-radius: 8px; font-weight: 400; font-size: 1.2rem; letter-spacing: .06em;
+    box-shadow: 0 0 22px rgba(255,170,40,.6); text-shadow: 2px 2px 0 #fff4c2; }
+  .connbar { background: transparent; border: 0; justify-content: center; font-family: "Press Start 2P", monospace; font-size: .55rem; }
+  .grid { row-gap: 1.4rem; justify-items: center; }
+  .btn { width: 6.6rem; height: 6.6rem; min-height: 0; border-radius: 50%; font-weight: 400; font-size: .7rem; padding: .4rem; text-shadow: 1px 1px 0 rgba(0,0,0,.5);
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), transparent 42%), var(--c, #2c7be5);
+    box-shadow: 0 7px 0 rgba(0,0,0,.55), 0 0 0 6px #222, 0 0 0 8px #555; }
+  .btn[data-id^="foot"] { --c: #19a974; } .btn[data-id^="both"] { --c: #8a4be0; } .btn.preset { --c: #ffb400; color: #2a1a00; text-shadow: none; }
+  .btn:active, .btn.active { transform: translateY(5px); box-shadow: 0 2px 0 rgba(0,0,0,.55), 0 0 0 6px #222, 0 0 0 8px #555, 0 0 22px var(--c, #2c7be5); }
+  .stop { font-weight: 400; box-shadow: 0 6px 0 #7d0b10, 0 0 0 4px #222; background: radial-gradient(circle at 40% 30%, rgba(255,255,255,.4), transparent 40%), #e3262f; }
+  .nav { background: #000; border-top: 2px solid #ffcf33; }
+  .nav button { font-family: "Press Start 2P", monospace; font-size: .55rem; font-weight: 400; color: #9a9ab0; }
+  .nav button.active { color: #ffcf33; box-shadow: none; animation: insertcoin 1s steps(1) infinite; }
+  fieldset, .card { background: #17171f; border: 2px solid #33334a; }
+}
+@keyframes insertcoin { 50% { opacity: .35; } }

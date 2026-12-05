@@ -1,0 +1,21 @@
+@scope ([data-theme="blueprint"]) to ([data-theme]) {
+  :scope { --font: "Courier New", ui-monospace, monospace; --panel: rgba(29,78,137,.85); --border: #e8f1ff; --input: #163d6c;
+    --bg: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px) 0 0 / 50px 50px, linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px) 0 0 / 50px 50px,
+          linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 10px 10px, #1d4e89;
+    --text: #e8f1ff; --muted: #a9c3e6; --bar: transparent; --bar-text: #e8f1ff; --btn: transparent; --btn-text: #e8f1ff; --btn-preset: transparent; --btn-preset-text: #e8f1ff;
+    --accent: #ffd166; --accent-text: #1d4e89; --stop: transparent; --stop-text: #ffd166; --ok: #e8f1ff; --warn: #ffd166; --radius: 0; }
+  .titlebar { text-transform: uppercase; letter-spacing: .2em; font-size: .8rem; border-bottom: 1px solid #e8f1ff; }
+  .connbar { background: transparent; border: 0; text-transform: uppercase; font-size: .7rem; }
+  .is-connected .connbar .status { color: #e8f1ff; }
+  .grid { counter-reset: part; }
+  .btn { background: transparent; color: #e8f1ff; border: 1px dashed #e8f1ff; font-weight: 400; font-size: .85rem; text-transform: uppercase; }
+  .btn::before { counter-increment: part; content: 'A-0' counter(part); position: absolute; top: 4px; left: 6px; font-size: .55rem; opacity: .7; }
+  .btn.preset { border-style: solid; }
+  .btn .ico { filter: grayscale(1) brightness(3); opacity: .8; }
+  .btn:active, .btn.active { background: rgba(255,209,102,.18); color: #ffd166; border-color: #ffd166; }
+  .stop { border: 2px solid #ffd166; font-weight: 400; letter-spacing: .3em; }
+  .nav { background: #1d4e89; border-top: 1px solid #e8f1ff; }
+  .nav button { color: #a9c3e6; font-weight: 400; font-size: .72rem; text-transform: uppercase; border-right: 1px solid #e8f1ff; }
+  .nav button.active { color: #ffd166; box-shadow: none; background: rgba(255,209,102,.1); }
+  fieldset, .card { background: rgba(29,78,137,.85); border: 1px solid #e8f1ff; border-radius: 0; }
+}

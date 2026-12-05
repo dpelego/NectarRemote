@@ -1,0 +1,25 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/vt323@5/index.css");
+@scope ([data-theme="wrist"]) to ([data-theme]) {
+  :scope { --font: VT323, ui-monospace, monospace; --bg: radial-gradient(circle at 14px 14px, #333 3px, transparent 4px) 0 0 / 100% 100% no-repeat, #6b6a4f;
+    --panel: transparent; --border: #1f8f33; --input: #021002; --text: #36ff5a; --muted: #1fae3f; --bar: transparent; --bar-text: #36ff5a;
+    --btn: transparent; --btn-text: #36ff5a; --btn-preset: transparent; --btn-preset-text: #a6ffb8; --accent: #36ff5a; --accent-text: #031504;
+    --stop: transparent; --stop-text: #36ff5a; --ok: #36ff5a; --warn: #e6ff5a; --radius: 0; --tfs: 1.2; }
+  .window { margin: 1rem .9rem 0; border-radius: 26px / 36px; overflow: hidden; position: relative;
+    background: radial-gradient(ellipse at center, #0c3a10, #031504 80%); box-shadow: inset 0 0 24px #000, 0 0 0 7px #3e3d2c, 0 0 0 10px #8a8968; text-shadow: 0 0 5px #36ff5a; }
+  .window::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.3) 2px 3px); }
+  .titlebar { justify-content: center; font-weight: 400; border-bottom: 2px solid #36ff5a; margin: 0 1rem; padding: .5rem 0 .3rem; }
+  .connbar { background: transparent; border: 0; justify-content: center; }
+  .connbar .status::before { content: 'LINK: '; }
+  .grid { grid-template-columns: 1fr; gap: .1rem; }
+  .btn { background: transparent; flex-direction: row; justify-content: flex-start; min-height: 0; padding: .15rem .5rem; font-weight: 400; font-size: 1.25rem; text-transform: uppercase; }
+  .btn .ico { display: none; }
+  .btn::before { content: '> '; white-space: pre; }
+  .btn:active, .btn.active { background: #36ff5a; color: #031504; text-shadow: none; }
+  .stop { border: 2px solid #36ff5a; font-weight: 400; font-size: 1.4rem; text-shadow: 0 0 5px #36ff5a; }
+  body.on-remote[data-motion] .stop { animation: stop-in .18s ease-out, wflash .5s steps(1) infinite; }
+  .nav { background: #6b6a4f; border: 0; gap: .4rem; padding: .5rem 1rem calc(.5rem + env(safe-area-inset-bottom)); }
+  .nav button { background: #3e3d2c; color: #a7a68a; font-weight: 400; font-size: 1.2rem; border-radius: 6px; box-shadow: inset 0 -3px 0 #2a2a1e; }
+  .nav button.active { background: #031504; color: #36ff5a; text-shadow: 0 0 5px #36ff5a; box-shadow: inset 0 0 0 2px #36ff5a; }
+  fieldset, .card { background: rgba(3,21,4,.6); border: 1px solid #1f8f33; border-radius: 0; }
+}
+@keyframes wflash { 50% { background: #36ff5a; color: #031504; } }

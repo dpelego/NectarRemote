@@ -1,0 +1,29 @@
+@scope ([data-theme="xp"]) to ([data-theme]) {
+  :scope { --font: Tahoma, Verdana, "Segoe UI", sans-serif; --bg: linear-gradient(#5a7edc, #3a6ad8); --panel: #fff; --border: #b9b5a4; --input: #fff;
+    --text: #000; --muted: #555; --bar: #0058e6; --bar-text: #fff; --btn: #f4f3ee; --btn-text: #000; --btn-preset: #f4f3ee; --btn-preset-text: #000;
+    --accent: #316ac5; --accent-text: #fff; --stop: #c42b1c; --stop-text: #fff; --ok: #006400; --warn: #e8a000; --radius: 3px; }
+  .window { margin: .4rem .4rem 0; border: 3px solid #0831d9; border-top: 0; border-radius: 9px 9px 0 0; background: #ece9d8; overflow: hidden; }
+  .titlebar { padding: .45rem .5rem; font-size: .95rem; text-shadow: 1px 1px #0f1089;
+    background: linear-gradient(#0997ff, #0053ee 8%, #0050ee 40%, #06f 88%, #005bff 95%, #003dd7); }
+  .titlebar .t-icon { display: inline; }
+  .titlebar .winctl { display: flex; gap: 2px; margin-left: auto; }
+  .titlebar .winctl i { font-style: normal; width: 1.35rem; height: 1.35rem; border: 1px solid #fff; border-radius: 3px; display: grid; place-items: center; font-size: .75rem;
+    background: linear-gradient(#3c8cf7, #1a5fe0); }
+  .titlebar .winctl i:last-child { background: linear-gradient(#e67a5c, #c63d1d); }
+  .connbar { background: #ece9d8; border-bottom: 1px solid #d6d2c2; color: #333; }
+  main { background: #ece9d8; }
+  .btn { background: linear-gradient(#fff, #ecebe6 86%, #d6d0c5); border: 1px solid #003c74; border-radius: 3px; color: #000; font-weight: 400; font-size: 1rem; }
+  .btn .ico { font-size: 1.1em; }
+  .btn:active, .btn.active { background: linear-gradient(#cdcac3, #e3e3db); color: #000; box-shadow: inset 1px 1px 3px rgba(0,0,0,.3); }
+  .stop { background: linear-gradient(#e65a4c, #c42b1c 60%, #9e1a10); border: 1px solid #7a120a; border-radius: 3px; }
+  .nav { background: linear-gradient(#245edb, #3f8cf3 9%, #245edb 18%, #245edb 92%, #1941a5); border: 0; height: 2.9rem; padding-bottom: 0; }
+  .nav button { flex: 0 0 auto; color: #fff; font-weight: 400; padding: 0 .8rem; margin: .3rem .15rem; border-radius: 3px; font-size: .85rem;
+    background: linear-gradient(#3c81f3, #2a64d8); border: 1px solid #1941a5; box-shadow: inset 0 1px rgba(255,255,255,.3); }
+  .nav button.active { background: linear-gradient(#1e4fb8, #1a47a8); box-shadow: inset 1px 1px 3px rgba(0,0,0,.4); }
+  .nav button[data-tab="remote"] { margin: 0 .4rem 0 0; padding: 0 1.4rem 0 .9rem; border-radius: 0 14px 14px 0; border: 0; font-style: italic; font-weight: 700; font-size: 1.1rem;
+    text-shadow: 1px 1px #1a4d16; background: linear-gradient(#3c9a35, #4fbf45 15%, #3c9a35 60%, #2c7a27); box-shadow: none; }
+  .nav button[data-tab="remote"].active { filter: brightness(1.1); }
+  .nav .tray { display: flex; align-items: center; margin-left: auto; padding: 0 .8rem; color: #fff; font-size: .75rem; background: #0f8de8; border-left: 1px solid #0b5fd1; }
+  fieldset, .card { background: #fff; border-color: #b9b5a4; border-radius: 4px; }
+  legend, .settings-page h2 { color: #0046d5; }
+}

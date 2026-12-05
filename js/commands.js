@@ -10,17 +10,17 @@ export const PRESET_MS = 500;   // one-shot commands stream for 500 ms
 
 // kind: 'hold' = runs while pressed; 'preset' = one tap, base finishes the move
 export const BUTTONS = [
-  { id: 'head-up',    label: 'Head up',    kind: 'hold',   code: 0x00000001, confirmed: true },
-  { id: 'head-down',  label: 'Head down',  kind: 'hold',   code: 0x00000002 },
-  { id: 'foot-up',    label: 'Foot up',    kind: 'hold',   code: 0x00000004 },
-  { id: 'foot-down',  label: 'Foot down',  kind: 'hold',   code: 0x00000008 },
-  { id: 'both-up',    label: 'Both up',    kind: 'hold',   code: 0x00000005 },
-  { id: 'both-down',  label: 'Both down',  kind: 'hold',   code: 0x0000000A },
-  { id: 'flat',       label: 'Flat',       kind: 'preset', code: 0x08000000 },
-  { id: 'zero-g',     label: 'Zero-G',     kind: 'preset', code: 0x00001000 },
-  { id: 'lounge',     label: 'Lounge',     kind: 'preset', code: 0x00002000 },
-  { id: 'tv',         label: 'TV',         kind: 'preset', code: 0x00004000 },
-  { id: 'anti-snore', label: 'Anti-snore', kind: 'preset', code: 0x00008000 },
+  { id: 'head-up', icon: '⬆️',    label: 'Head up',    kind: 'hold',   code: 0x00000001, confirmed: true },
+  { id: 'head-down', icon: '⬇️',  label: 'Head down',  kind: 'hold',   code: 0x00000002 },
+  { id: 'foot-up', icon: '⤴️',    label: 'Foot up',    kind: 'hold',   code: 0x00000004 },
+  { id: 'foot-down', icon: '⤵️',  label: 'Foot down',  kind: 'hold',   code: 0x00000008 },
+  { id: 'both-up', icon: '⏫',    label: 'Both up',    kind: 'hold',   code: 0x00000005 },
+  { id: 'both-down', icon: '⏬',  label: 'Both down',  kind: 'hold',   code: 0x0000000A },
+  { id: 'flat', icon: '🛏️',       label: 'Flat',       kind: 'preset', code: 0x08000000 },
+  { id: 'zero-g', icon: '🚀',     label: 'Zero-G',     kind: 'preset', code: 0x00001000 },
+  { id: 'lounge', icon: '🛋️',     label: 'Lounge',     kind: 'preset', code: 0x00002000 },
+  { id: 'tv', icon: '📺',         label: 'TV',         kind: 'preset', code: 0x00004000 },
+  { id: 'anti-snore', icon: '😴', label: 'Anti-snore', kind: 'preset', code: 0x00008000 },
 ];
 
 export const STOP = 0x00000000;

@@ -1,0 +1,24 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/caveat@5/700.css");
+@scope ([data-theme="polaroid"]) to ([data-theme]) {
+  :scope { --font: Caveat, "Comic Sans MS", cursive; --bg: radial-gradient(#a57748 1px, transparent 1.5px) 0 0 / 7px 7px, radial-gradient(#c99a68 1px, transparent 1.5px) 0 0 / 11px 11px, #b88a5a;
+    --panel: #fdfcf8; --border: #8a6238; --input: #fff; --text: #333; --muted: #6a5a48; --bar: transparent; --bar-text: #3a2a1a;
+    --btn: #fdfcf8; --btn-text: #333; --btn-preset: #fdfcf8; --btn-preset-text: #333; --accent: #ff6b6b; --accent-text: #fff;
+    --stop: #ff6b6b; --stop-text: #222; --ok: #2d6a2d; --warn: #8a5a00; --radius: 2px; --tfs: 1.15; }
+  .titlebar { font-size: 1.6rem; color: #fff; text-shadow: 1px 2px 2px rgba(0,0,0,.4); }
+  .connbar { background: transparent; border: 0; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,.5); }
+  .is-connected .connbar .status { color: #e6ffd9; }
+  .grid { gap: 1.2rem 1rem; }
+  .btn { background: #fdfcf8; color: #333; font-size: 1.2rem; font-weight: 700; padding: .45rem .45rem .2rem; justify-content: flex-start; gap: .15rem; border-radius: 2px;
+    box-shadow: 2px 4px 8px rgba(0,0,0,.35); transform: rotate(-2.5deg); }
+  .btn:nth-child(even) { transform: rotate(2deg); } .btn:nth-child(3n) { transform: rotate(1deg); }
+  .btn .ico { display: grid; place-items: center; width: 100%; height: 3rem; font-size: 1.6rem; background: linear-gradient(135deg, #4a6fa5, #a3c4e8); }
+  .btn.preset .ico { background: linear-gradient(135deg, #a56a4a, #e8c4a3); }
+  .btn::before { content: ''; position: absolute; top: -7px; left: 50%; width: 13px; height: 13px; border-radius: 50%; transform: translateX(-50%);
+    background: radial-gradient(circle at 35% 35%, #ff7a7a, #b30000); box-shadow: 1px 2px 2px rgba(0,0,0,.4); }
+  .btn:active, .btn.active { transform: rotate(0) scale(1.06); z-index: 2; background: #fff7d6; color: #333; box-shadow: 4px 8px 14px rgba(0,0,0,.4); }
+  .stop { font-size: 1.5rem; box-shadow: 2px 3px 6px rgba(0,0,0,.35); transform: rotate(-1.5deg); border-radius: 0; }
+  .nav { background: transparent; border: 0; gap: .8rem; padding: .5rem 1rem calc(.6rem + env(safe-area-inset-bottom)); }
+  .nav button { background: #9fe3ff; color: #333; font-size: 1.2rem; font-weight: 700; box-shadow: 2px 3px 5px rgba(0,0,0,.3); transform: rotate(2deg); border-radius: 0; padding: .4rem; }
+  .nav button.active { background: #ffef7a; color: #333; transform: rotate(-3deg); box-shadow: 2px 3px 5px rgba(0,0,0,.3); }
+  fieldset, .card { background: #fdfcf8; border: 0; border-radius: 2px; box-shadow: 2px 4px 8px rgba(0,0,0,.3); }
+}

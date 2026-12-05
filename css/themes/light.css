@@ -1,0 +1,6 @@
+@scope ([data-theme="light"]) to ([data-theme]) {
+  :scope { --bg: #f3f5f8; --panel: #fff; --border: #d8dde5; --input: #f7f8fa; --text: #18202b; --muted: #6b7686;
+    --bar: #fff; --bar-text: #18202b; --btn: #fff; --btn-text: #18202b; --btn-preset: #e7efff; --btn-preset-text: #1d4fb8;
+    --accent: #2f6fe8; --accent-text: #fff; --stop: #d33; --stop-text: #fff; --ok: #1f9d55; --warn: #c98a00; --radius: 14px; }
+  .titlebar { border-bottom: 1px solid var(--border); }
+}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark" data-btnstyle="flat">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,16 +8,38 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/buttons.css">
+<link rel="stylesheet" href="css/themes/dark.css">
+<link rel="stylesheet" href="css/themes/light.css">
+<link rel="stylesheet" href="css/themes/synth.css">
+<link rel="stylesheet" href="css/themes/glass.css">
+<link rel="stylesheet" href="css/themes/xp.css">
+<link rel="stylesheet" href="css/themes/w95.css">
+<link rel="stylesheet" href="css/themes/mac.css">
+<link rel="stylesheet" href="css/themes/handheld.css">
+<link rel="stylesheet" href="css/themes/crt.css">
+<link rel="stylesheet" href="css/themes/blueprint.css">
+<link rel="stylesheet" href="css/themes/arcade.css">
+<link rel="stylesheet" href="css/themes/sketch.css">
+<link rel="stylesheet" href="css/themes/hud.css">
+<link rel="stylesheet" href="css/themes/cockpit.css">
+<link rel="stylesheet" href="css/themes/polaroid.css">
+<link rel="stylesheet" href="css/themes/wrist.css">
+<link rel="stylesheet" href="css/themes/origami.css">
 </head>
 <body class="on-remote">
+<div class="fx" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="window">
 <header class="titlebar">
-  <span class="title">Bed Remote</span>
+  <span class="t-icon">🛏️</span>
+  <span class="title" data-label="title">Bed Remote</span>
   <span id="demo-badge" class="badge" hidden>DEMO</span>
+  <span class="winctl" aria-hidden="true"><i>_</i><i>□</i><i>×</i></span>
 </header>
+<div class="menubar" aria-hidden="true"><span><u>F</u>ile</span><span><u>B</u>ed</span><span><u>H</u>elp</span></div>
 
 <div class="connbar">
-  <span id="status">Not connected</span>
+  <span id="status" class="status">Not connected</span>
   <button id="connect" class="small">Connect</button>
 </div>
 
@@ -38,9 +60,13 @@
 
     <div class="settings-page" data-page="appearance" hidden>
       <h2><button class="back" aria-label="Back">‹</button> Appearance</h2>
+      <h3>Theme</h3>
+      <div id="theme-grid" class="theme-grid"></div>
+      <h3>Buttons and size</h3>
       <fieldset>
-        <label>Theme <select id="set-theme"></select></label>
         <label>Button style <select id="set-btnstyle"></select></label>
+        <p class="hint" id="style-locked" hidden>This theme draws its own buttons, so button style doesn't apply.</p>
+        <label class="check"><input id="set-icons" type="checkbox"> Show icons on buttons</label>
         <label>Size <span id="scale-val"></span>
           <input id="set-scale" type="range" min="0.8" max="1.6" step="0.05"></label>
       </fieldset>
@@ -121,13 +147,16 @@
     </fieldset>
   </section>
 </main>
+<div class="statusbar" aria-hidden="true"><span id="sb-left">Ready</span><span id="sb-right"></span></div>
+</div>
 
-<button id="stop">STOP</button>
+<button id="stop" class="stop"><span data-label="stop">STOP</span></button>
 
-<nav>
-  <button data-tab="remote" class="active">Remote</button>
-  <button data-tab="settings">Settings</button>
-  <button data-tab="debug" id="tab-debug" hidden>Debug</button>
+<nav class="nav">
+  <button data-tab="remote" class="active"><span data-label="navRemote">Remote</span></button>
+  <button data-tab="settings"><span data-label="navSettings">Settings</span></button>
+  <button data-tab="debug" id="tab-debug" hidden><span data-label="navDebug">Debug</span></button>
+  <span class="tray" id="clock"></span>
 </nav>
 
 <script type="module" src="js/app.js"></script>

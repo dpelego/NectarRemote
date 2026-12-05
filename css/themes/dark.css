@@ -1,0 +1,5 @@
+@scope ([data-theme="dark"]) to ([data-theme]) {
+  :scope { --bg: #111418; --panel: #1a1f27; --border: #2c3340; --input: #0d1014; --text: #e8ebf0; --muted: #8b95a5;
+    --bar: #1a1f27; --bar-text: #e8ebf0; --btn: #252c38; --btn-text: #e8ebf0; --btn-preset: #1e3350; --btn-preset-text: #cfe1ff;
+    --accent: #4f8cff; --accent-text: #fff; --stop: #d93a3a; --stop-text: #fff; --ok: #4ccf7f; --warn: #f2b33d; --radius: 14px; }
+}

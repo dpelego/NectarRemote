@@ -1,0 +1,27 @@
+@scope ([data-theme="w95"]) to ([data-theme]) {
+  :scope { --font: "MS Sans Serif", "Microsoft Sans Serif", Arial, sans-serif; --bg: #008080; --panel: #c0c0c0; --border: #808080; --input: #fff;
+    --text: #000; --muted: #444; --bar: #000080; --bar-text: #fff; --btn: #c0c0c0; --btn-text: #000; --btn-preset: #c0c0c0; --btn-preset-text: #000;
+    --accent: #000080; --accent-text: #fff; --stop: #c0c0c0; --stop-text: #a00000; --ok: #006400; --warn: #806000; --radius: 0; }
+  .window { margin: .5rem .5rem 0; background: #c0c0c0; padding: 2px; border: 2px solid; border-color: #fff #000 #000 #fff; box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf; font-size: .85rem; }
+  .titlebar { background: linear-gradient(90deg, #000080, #1084d0); padding: .25rem .35rem; font-size: .85rem; }
+  .titlebar .winctl { display: flex; gap: 2px; margin-left: auto; }
+  .titlebar .winctl i { font-style: normal; width: 1.15rem; height: 1rem; background: #c0c0c0; color: #000; font-size: .65rem; display: grid; place-items: center;
+    box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080; }
+  .menubar { display: flex; gap: 1rem; padding: .2rem .5rem; } .menubar u { text-decoration: underline; }
+  .connbar { margin: .3rem; padding: .25rem .5rem; background: #fff; border: 0; color: #000; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff, inset 2px 2px #000; font-size: .8rem; }
+  .is-connected .connbar .status { color: #000; }
+  .statusbar { display: flex; gap: 2px; padding: 2px; font-size: .75rem; }
+  .statusbar span { flex: 1; padding: 1px 5px; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
+  .btn, .stop, .pbtn, .small, .mini { border: 0; border-radius: 0; font-weight: 400; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+  .btn { background: #c0c0c0; color: #000; font-size: .95rem; }
+  .btn:active, .btn.active { background: #c0c0c0; color: #000; box-shadow: inset 1px 1px #000, inset -1px -1px #fff, inset 2px 2px #808080; padding-top: calc(.7rem + 2px); }
+  .btn.active { outline: 1px dotted #000; outline-offset: -6px; }
+  .stop { outline: 1px dotted #000; outline-offset: -6px; font-weight: 700; }
+  .nav { background: #c0c0c0; border-top: 2px solid #fff; height: 2.6rem; padding: 2px; gap: 3px; }
+  .nav button { flex: 0 0 auto; color: #000; font-weight: 400; padding: 0 .7rem; font-size: .8rem; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+  .nav button.active { box-shadow: inset 1px 1px #000, inset -1px -1px #fff, inset 2px 2px #808080; background: repeating-conic-gradient(#c0c0c0 0 25%, #fff 0 50%) 0 0 / 2px 2px; color: #000; }
+  .nav button[data-tab="remote"] { font-weight: 700; }
+  .nav button[data-tab="remote"]::before { content: '🪟 '; }
+  .nav .tray { display: flex; align-items: center; margin-left: auto; padding: 0 .6rem; font-size: .75rem; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
+  fieldset, .card { background: #c0c0c0; border: 0; border-radius: 0; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+}

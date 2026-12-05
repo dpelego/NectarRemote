@@ -1,0 +1,18 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/caveat@5/700.css");
+@scope ([data-theme="sketch"]) to ([data-theme]) {
+  :scope { --font: Caveat, "Comic Sans MS", cursive; --bg: linear-gradient(#e4ecff 1px, transparent 1px) 0 0 / 100% 28px, #fffdf6;
+    --panel: #fffdf6; --border: #2b2b2b; --input: #fff; --text: #2b2b2b; --muted: #6a6a6a; --bar: transparent; --bar-text: #2b2b2b;
+    --btn: #fffdf6; --btn-text: #2b2b2b; --btn-preset: #fff3a8; --btn-preset-text: #2b2b2b; --accent: #7fd1ff; --accent-text: #2b2b2b;
+    --stop: #ff8a80; --stop-text: #2b2b2b; --ok: #2d7a3e; --warn: #c97a00; --radius: 12px; --tfs: 1.15; }
+  .titlebar { font-size: 1.7rem; font-weight: 700; }
+  .connbar { background: transparent; border: 0; font-size: 1.05rem; }
+  .btn { border: 2px solid #2b2b2b; font-size: 1.25rem; font-weight: 700; border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+    box-shadow: 3px 3px 0 #2b2b2b; transform: rotate(-.6deg); }
+  .btn:nth-child(even) { transform: rotate(.8deg); border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px; }
+  .btn:active, .btn.active { transform: translate(3px, 3px); box-shadow: none; background: #bfe6ff; }
+  .stop { border: 2px solid #2b2b2b; font-size: 1.5rem; border-radius: 225px 15px 255px 15px / 15px 255px 15px 225px; box-shadow: 3px 3px 0 #2b2b2b; }
+  .nav { background: #fffdf6; border-top: 2px solid #2b2b2b; }
+  .nav button { color: #6a6a6a; font-size: 1.2rem; font-weight: 700; }
+  .nav button.active { color: #2b2b2b; box-shadow: none; text-decoration: underline wavy #ff8a80; text-underline-offset: 5px; }
+  fieldset, .card { background: #fffdf6; border: 2px solid #2b2b2b; border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px; box-shadow: 3px 3px 0 #2b2b2b; }
+}

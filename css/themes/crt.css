@@ -1,0 +1,23 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/vt323@5/index.css");
+@scope ([data-theme="crt"]) to ([data-theme]) {
+  :scope { --font: VT323, ui-monospace, monospace; --bg: #050805; --panel: #031103; --border: #0f4d0f; --input: #000;
+    --text: #33ff66; --muted: #1f9e3f; --bar: transparent; --bar-text: #33ff66; --btn: transparent; --btn-text: #33ff66; --btn-preset: transparent; --btn-preset-text: #a6ffbe;
+    --accent: #33ff66; --accent-text: #000; --stop: transparent; --stop-text: #ff4444; --ok: #33ff66; --warn: #ffcc00; --radius: 0; --tfs: 1.15; }
+  body, .tprev { text-shadow: 0 0 6px rgba(51,255,102,.7); }
+  .fx::after { content: ''; position: absolute; inset: 0; z-index: 20;
+    background: repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.35) 2px 3px), radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.65)); }
+  .fx { z-index: 20; }
+  .titlebar { font-weight: 400; } .titlebar::before { content: 'root@bed:~$ '; color: #1f9e3f; }
+  .connbar { background: transparent; border: 0; } .connbar .status::before { content: '> '; } .connbar .status::after { content: '█'; animation: crtblink 1s steps(1) infinite; }
+  .btn .ico { display: none; }
+  .btn { background: transparent; color: #33ff66; font-weight: 400; font-size: 1.05rem; flex-direction: row; justify-content: flex-start; min-height: 2.6rem; padding: .2rem .4rem; white-space: nowrap; }
+  .btn::before { content: '[ '; white-space: pre; } .btn::after { content: ' ]'; white-space: pre; }
+  .btn.preset { color: #a6ffbe; }
+  .btn:active, .btn.active { background: #33ff66; color: #000; text-shadow: none; }
+  .stop { border: 1px dashed #ff4444; font-weight: 400; font-size: 1.3rem; text-shadow: 0 0 6px rgba(255,68,68,.8); }
+  .nav { background: #050805; border-top: 1px solid #0f4d0f; }
+  .nav button { color: #1f9e3f; font-weight: 400; font-size: 1.05rem; }
+  .nav button.active { color: #000; background: #33ff66; box-shadow: none; text-shadow: none; }
+  fieldset, .card { background: transparent; border: 1px dashed #0f4d0f; border-radius: 0; }
+}
+@keyframes crtblink { 50% { opacity: 0; } }

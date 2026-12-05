@@ -1,0 +1,20 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/orbitron@5/700.css");
+@scope ([data-theme="hud"]) to ([data-theme]) {
+  :scope { --font: Orbitron, "Segoe UI", sans-serif; --bg: radial-gradient(circle at 50% 0%, #0a2a44, transparent 70%), #04101c;
+    --panel: rgba(10,42,68,.6); --border: #0f4d66; --input: #03101b; --text: #6ff3ff; --muted: #2aa7b8; --bar: transparent; --bar-text: #6ff3ff;
+    --btn: transparent; --btn-text: #6ff3ff; --btn-preset: transparent; --btn-preset-text: #ffd166; --accent: #6ff3ff; --accent-text: #04101c;
+    --stop: rgba(255,59,92,.18); --stop-text: #ff3b5c; --ok: #6ff3ff; --warn: #ffd166; --radius: 0; }
+  .titlebar { font-size: .8rem; letter-spacing: .3em; }
+  .titlebar::after { content: 'SYS NOMINAL'; margin-left: auto; font-size: .55rem; color: #2aa7b8; letter-spacing: .15em; }
+  .connbar { background: transparent; border-top: 1px solid #0f4d66; border-bottom: 1px solid #0f4d66; font-size: .6rem; letter-spacing: .15em; text-transform: uppercase; }
+  .btn { background: linear-gradient(135deg, rgba(111,243,255,.12), rgba(111,243,255,.02)); border: 1px solid #2aa7b8; font-size: .68rem; letter-spacing: .12em;
+    text-transform: uppercase; font-weight: 400; clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+  .btn .ico { filter: grayscale(1) brightness(2); opacity: .7; }
+  .btn.preset { border-color: #ffd166; background: linear-gradient(135deg, rgba(255,209,102,.14), transparent); }
+  .btn:active, .btn.active { background: #6ff3ff; color: #04101c; }
+  .stop { border: 1px solid #ff3b5c; letter-spacing: .5em; font-weight: 400; clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); }
+  .nav { background: rgba(4,16,28,.92); border-top: 1px solid #0f4d66; }
+  .nav button { font-size: .62rem; letter-spacing: .2em; color: #2aa7b8; font-weight: 400; }
+  .nav button.active { color: #04101c; background: #6ff3ff; box-shadow: none; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+  fieldset, .card { background: rgba(10,42,68,.6); border: 1px solid #0f4d66; border-radius: 0; }
+}

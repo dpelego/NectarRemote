@@ -1,0 +1,19 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/orbitron@5/700.css");
+@scope ([data-theme="synth"]) to ([data-theme]) {
+  :scope { --font: Orbitron, "Segoe UI", sans-serif; --bg: linear-gradient(#1a0533 0%, #4a0e5c 55%, #b8336a 78%, #1a0533 78%);
+    --panel: rgba(26,5,51,.82); --border: #ff3e9e; --input: #12031f; --text: #ffe1f3; --muted: #c78bd0;
+    --bar: transparent; --bar-text: #ff9de2; --btn: transparent; --btn-text: #7df9ff; --btn-preset: transparent; --btn-preset-text: #ff9de2;
+    --accent: #7df9ff; --accent-text: #1a0533; --stop: #ff3e9e; --stop-text: #fff; --ok: #7df9ff; --warn: #ffd166; --radius: 4px; }
+  :scope, body { background-attachment: fixed; }
+  .fx::before { content: ''; position: absolute; left: 50%; bottom: 22%; width: 11rem; height: 11rem; transform: translateX(-50%); border-radius: 50%; opacity: .5;
+    background: repeating-linear-gradient(transparent 0 14px, #4a0e5c 14px 18px), linear-gradient(#ffd166, #ff3e9e); }
+  .fx::after { content: ''; position: absolute; left: -50%; right: -50%; bottom: 0; height: 22%; transform: perspective(200px) rotateX(55deg); transform-origin: bottom; opacity: .6;
+    background: linear-gradient(#ff3e9e 1px, transparent 1px) 0 0 / 100% 26px, linear-gradient(90deg, #ff3e9e 1px, transparent 1px) 0 0 / 34px 100%; }
+  .titlebar { letter-spacing: .18em; font-size: .9rem; text-shadow: 0 0 8px #ff3e9e; }
+  .connbar { background: transparent; border: 0; letter-spacing: .1em; font-size: .7rem; }
+  .is-connected .connbar .status { color: #7df9ff; text-shadow: 0 0 6px #7df9ff; }
+  .stop { box-shadow: 0 0 18px #ff3e9e; letter-spacing: .25em; }
+  .nav { background: rgba(26,5,51,.85); border-top: 1px solid #ff3e9e; box-shadow: 0 -4px 18px rgba(255,62,158,.35); }
+  .nav button { color: #c78bd0; font-size: .75rem; letter-spacing: .15em; }
+  .nav button.active { color: #7df9ff; text-shadow: 0 0 8px #7df9ff; box-shadow: inset 0 3px 0 #7df9ff; }
+}

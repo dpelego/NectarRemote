@@ -1,0 +1,25 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource/black-ops-one@5/index.css");
+@scope ([data-theme="cockpit"]) to ([data-theme]) {
+  :scope { --font: "Black Ops One", Impact, sans-serif; --panel: #33383d; --border: #1b1e21; --input: #22262a; --text: #e9e3cf; --muted: #9aa0a6;
+    --bg: radial-gradient(circle at 10px 10px, #22262a 2px, transparent 3px) 0 0 / 100% 100% no-repeat, radial-gradient(circle at calc(100% - 10px) 10px, #22262a 2px, transparent 3px) 0 0 / 100% 100% no-repeat, #3b4046;
+    --bar: transparent; --bar-text: #e9e3cf; --btn: transparent; --btn-text: #e9e3cf; --btn-preset: transparent; --btn-preset-text: #e9e3cf;
+    --accent: #9fff9f; --accent-text: #000; --stop: #4a1a00; --stop-text: #ffb300; --ok: #8fd18f; --warn: #ffb300; --radius: 4px; }
+  .titlebar { font-weight: 400; letter-spacing: .15em; font-size: .9rem; }
+  .connbar { background: transparent; border: 0; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; }
+  .grid { row-gap: 1.1rem; }
+  .btn { flex-direction: column-reverse; background: transparent; font-weight: 400; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; gap: .35rem; min-height: 0; padding: 0; }
+  .btn .ico { display: none; }
+  .btn::before { content: ''; width: 4.2rem; height: 5rem; border-radius: 6px; background: repeating-linear-gradient(45deg, #f2c200 0 7px, #1b1b1b 7px 14px); box-shadow: inset 0 0 0 6px #2c3035; }
+  .btn.preset::before { background: repeating-linear-gradient(45deg, #d33 0 7px, #1b1b1b 7px 14px); }
+  .btn::after { content: ''; position: absolute; bottom: 2.5rem; left: 50%; margin-left: -.5rem; width: 1rem; height: 2.3rem; border-radius: .5rem;
+    background: linear-gradient(90deg, #8a8f94, #eef0f2, #8a8f94); transform-origin: 50% 100%; transform: rotate(155deg); box-shadow: 0 3px 0 #111; transition: transform .12s; }
+  .btn.active::after { transform: rotate(-25deg); }
+  .btn.active { background: transparent; color: #9fff9f; text-shadow: 0 0 6px #6f6; }
+  .stop { border: 2px solid #1b1e21; font-weight: 400; font-size: .85rem; letter-spacing: .12em; text-shadow: 0 0 8px #ff8f00; border-radius: 2px; }
+  body.on-remote[data-motion] .stop { animation: stop-in .18s ease-out, mcflash .6s steps(1) infinite; }
+  .nav { background: #2a2e33; border-top: 3px solid #1b1e21; gap: .5rem; padding: .5rem .6rem calc(.5rem + env(safe-area-inset-bottom)); }
+  .nav button { border: 2px solid #1b1e21; background: #22262a; color: #6d7378; font-weight: 400; font-size: .7rem; letter-spacing: .12em; padding: .6rem .2rem; }
+  .nav button.active { background: #2a3a2a; color: #9fff9f; text-shadow: 0 0 6px #6f6; box-shadow: none; }
+  fieldset, .card { background: #33383d; border: 2px solid #1b1e21; border-radius: 4px; }
+}
+@keyframes mcflash { 50% { background: #2a1000; color: #7a5600; text-shadow: none; } }

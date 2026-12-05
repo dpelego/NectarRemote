@@ -1,7 +1,7 @@
 import { BUTTONS, frame, fromHex, toHex } from './commands.js';
 import { BedLink } from './ble.js';
 import * as settings from './settings.js';
-import { THEMES, BUTTON_STYLES } from './settings.js';
+import { THEMES, BUTTON_STYLES, themeById, effectiveStyle } from './themes.js';
 import './components/bed-button.js';
 import './components/debug-log.js';
 
@@ -12,20 +12,74 @@ log.attach(link);
 const byId = Object.fromEntries(BUTTONS.map(b => [b.id, b]));
 
 // ---------- appearance ----------
+const DEFAULT_LABELS = THEMES[0].labels;
 function applyLook(s) {
   const root = document.documentElement;
-  root.dataset.theme = s.theme;
-  root.dataset.btnstyle = s.buttonStyle;
+  const theme = themeById(s.theme);
+  root.dataset.theme = theme.id;
+  root.dataset.btnstyle = effectiveStyle(theme, s);
+  root.dataset.icons = s.showIcons ? 'on' : 'off';
   root.style.setProperty('--scale', s.scale);
-  document.querySelector('meta[name=theme-color]')
-    .setAttribute('content', getComputedStyle(root).getPropertyValue('--bar').trim() || '#111');
+  for (const el of document.querySelectorAll('body > .window [data-label], body > .stop [data-label], body > .nav [data-label]'))
+    el.textContent = theme.labels[el.dataset.label] ?? DEFAULT_LABELS[el.dataset.label];
+  document.title = theme.labels.title;
+  requestAnimationFrame(() => {
+    const bar = getComputedStyle(document.querySelector('.titlebar')).backgroundColor;
+    document.querySelector('meta[name=theme-color]').setAttribute('content', bar && bar !== 'rgba(0, 0, 0, 0)' ? bar : getComputedStyle(document.body).backgroundColor);
+  });
   $('#tab-debug').hidden = !s.debug;
   $('#demo-badge').hidden = !s.demo;
   link.mode = s.demo ? 'demo' : 'real';
   link.maxMoveMs = s.maxHoldSec * 1000;
   link.presetShowMs = s.presetSec * 1000;
   document.body.dataset.mode = s.moveMode;
+  $('#sb-right').textContent = s.moveMode === 'hold' ? 'Hold mode' : 'Toggle mode';
 }
+
+// taskbar clock for themes that show one
+function tick() { $('#clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+tick(); setInterval(tick, 20000);
+
+// ---------- theme gallery ----------
+function miniRemote(theme, s) {
+  const L = theme.labels;
+  return `<div class="tprev" data-theme="${theme.id}" data-btnstyle="${theme.style === 'theme' ? 'theme' : theme.defaultStyle}" data-icons="${s.showIcons ? 'on' : 'off'}">
+    <div class="fx"><i></i><i></i><i></i></div>
+    <div class="window">
+      <header class="titlebar"><span class="t-icon">🛏️</span><span class="title">${L.title}</span><span class="winctl"><i>_</i><i>□</i><i>×</i></span></header>
+      <div class="menubar"><span><u>F</u>ile</span><span><u>B</u>ed</span></div>
+      <div class="connbar"><span class="status">Connected</span></div>
+      <main><div class="grid">
+        <div class="btn move" data-id="head-up"><span class="ico">⬆️</span><span class="lbl">Head up</span></div>
+        <div class="btn move active" data-id="foot-up"><span class="ico">⤴️</span><span class="lbl">Foot up</span></div>
+        <div class="btn preset" data-id="flat"><span class="ico">🛏️</span><span class="lbl">Flat</span></div>
+        <div class="btn preset" data-id="zero-g"><span class="ico">🚀</span><span class="lbl">Zero-G</span></div>
+      </div></main>
+      <div class="statusbar"><span>Ready</span><span></span></div>
+    </div>
+    <div class="stop"><span>${L.stop}</span></div>
+    <div class="nav"><button class="active" tabindex="-1">${L.navRemote}</button><button tabindex="-1">${L.navSettings}</button><span class="tray">9:41 PM</span></div>
+  </div>`;
+}
+
+function renderThemeGrid(s) {
+  const grid = $('#theme-grid');
+  if (!grid.dataset.built) {
+    grid.innerHTML = THEMES.map(t => `<div class="theme-tile" role="button" tabindex="0" data-theme-id="${t.id}"><div class="frame">${miniRemote(t, s)}</div>
+      <div class="tname">${t.name}<small>${t.style === 'theme' ? 'own buttons' : ''}</small></div></div>`).join('');
+    grid.querySelectorAll('.theme-tile').forEach(tile => tile.addEventListener('click', () => settings.set({ theme: tile.dataset.themeId })));
+    grid.dataset.built = '1';
+    fitPreviews();
+  }
+  grid.querySelectorAll('.theme-tile').forEach(tile => tile.classList.toggle('current', tile.dataset.themeId === s.theme));
+}
+function fitPreviews() {
+  document.querySelectorAll('.theme-tile .frame').forEach(f => {
+    const p = f.querySelector('.tprev');
+    if (f.clientWidth) p.style.transform = `scale(${f.clientWidth / 300})`;
+  });
+}
+window.addEventListener('resize', fitPreviews);
 
 // ---------- remote ----------
 function renderRemote(s) {
@@ -37,9 +91,9 @@ function renderRemote(s) {
     const el = document.createElement('bed-button');
     el.id = b.id;
     el.dataset.id = b.id;
-    el.setAttribute('label', b.label);
     el.setAttribute('kind', b.kind);
-    el.className = 'btn ' + b.kind;
+    el.className = 'btn ' + (b.kind === 'hold' ? 'move' : 'preset');
+    el.innerHTML = `<span class="ico">${b.icon}</span><span class="lbl">${b.label}</span>`;
     grid.appendChild(el);
   }
 }
@@ -70,6 +124,7 @@ $('#pick').addEventListener('click', () => link.connect({ pick: true }));
 
 link.addEventListener('status', e => {
   $('#status').textContent = e.detail;
+  $('#sb-left').textContent = link.connected ? 'Connected' : 'Ready';
   $('#connect').textContent = link.connected ? 'Disconnect' : 'Connect';
   document.body.classList.toggle('is-connected', link.connected);
 });
@@ -79,6 +134,7 @@ function showSettingsPage(page, fromHistory = false) {   // page = null → card
   if (page && !fromHistory) history.pushState({ page }, '');   // phone back gesture returns to the cards
   $('.settings-home').hidden = !!page;
   document.querySelectorAll('.settings-page').forEach(p => p.hidden = p.dataset.page !== page);
+  if (page === 'appearance') requestAnimationFrame(fitPreviews);
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('nav button').forEach(t => t.addEventListener('click', () => {
@@ -98,8 +154,13 @@ function fillSelect(sel, options, value) {
 }
 
 function renderSettings(s) {
-  fillSelect($('#set-theme'), THEMES, s.theme);
-  fillSelect($('#set-btnstyle'), BUTTON_STYLES, s.buttonStyle);
+  const theme = themeById(s.theme);
+  fillSelect($('#set-btnstyle'), { auto: `Theme default (${BUTTON_STYLES.find(b => b.id === theme.defaultStyle)?.name || 'theme'})`,
+    ...Object.fromEntries(BUTTON_STYLES.map(b => [b.id, b.name])) }, s.buttonStyle || 'auto');
+  $('#set-btnstyle').disabled = theme.style === 'theme';
+  $('#style-locked').hidden = theme.style !== 'theme';
+  $('#set-icons').checked = s.showIcons;
+  renderThemeGrid(s);
   $('#set-scale').value = s.scale;
   $('#scale-val').textContent = Math.round(s.scale * 100) + '%';
   $('#set-vibrate').checked = s.vibrate;
@@ -133,7 +194,7 @@ function renderSettings(s) {
   });
 }
 
-$('#set-theme').addEventListener('change', e => settings.set({ theme: e.target.value }));
+$('#set-icons').addEventListener('change', e => settings.set({ showIcons: e.target.checked }));
 $('#set-btnstyle').addEventListener('change', e => settings.set({ buttonStyle: e.target.value }));
 $('#set-scale').addEventListener('input', e => settings.set({ scale: Number(e.target.value) }));
 $('#set-vibrate').addEventListener('change', e => settings.set({ vibrate: e.target.checked }));

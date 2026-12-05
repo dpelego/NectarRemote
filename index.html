@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/themes.css">
 </head>
-<body>
+<body class="on-remote">
 <header class="titlebar">
   <span class="title">Bed Remote</span>
   <span id="demo-badge" class="badge" hidden>DEMO</span>
@@ -27,51 +27,72 @@
   </section>
 
   <section id="settings" hidden>
-    <fieldset>
-      <legend>Display</legend>
-      <label>Theme <select id="set-theme"></select></label>
-      <label>Button style <select id="set-btnstyle"></select></label>
-      <label>Size <span id="scale-val"></span>
-        <input id="set-scale" type="range" min="0.8" max="1.6" step="0.05"></label>
-    </fieldset>
+    <div class="settings-home">
+      <button class="card" data-page="appearance"><span class="card-icon">🎨</span><span class="card-text"><b>Appearance</b><small>Theme, button style, size</small></span></button>
+      <button class="card" data-page="buttons"><span class="card-icon">🔘</span><span class="card-text"><b>Buttons</b><small>Show, hide and reorder</small></span></button>
+      <button class="card" data-page="behavior"><span class="card-icon">⚙️</span><span class="card-text"><b>Behavior</b><small>Vibration, confirmations, safety cut-off</small></span></button>
+      <button class="card" data-page="pair"><span class="card-icon">🔗</span><span class="card-text"><b>Pair a bed</b><small>Connect a new phone or bed</small></span></button>
+      <button class="card" data-page="advanced"><span class="card-icon">🧪</span><span class="card-text"><b>Advanced</b><small>Demo mode, Debug tab</small></span></button>
+      <button class="card" data-page="backup"><span class="card-icon">💾</span><span class="card-text"><b>Backup</b><small>Copy, import or reset settings</small></span></button>
+    </div>
 
-    <fieldset>
-      <legend>Buttons</legend>
-      <p class="hint">Tick to show, arrows to reorder. STOP is always shown.</p>
-      <ul id="button-list" class="button-list"></ul>
-    </fieldset>
+    <div class="settings-page" data-page="appearance" hidden>
+      <h2><button class="back" aria-label="Back">‹</button> Appearance</h2>
+      <fieldset>
+        <label>Theme <select id="set-theme"></select></label>
+        <label>Button style <select id="set-btnstyle"></select></label>
+        <label>Size <span id="scale-val"></span>
+          <input id="set-scale" type="range" min="0.8" max="1.6" step="0.05"></label>
+      </fieldset>
+    </div>
 
-    <fieldset>
-      <legend>Behaviour</legend>
-      <label class="check"><input id="set-vibrate" type="checkbox"> Vibrate on press</label>
-      <label class="check"><input id="set-confirm" type="checkbox"> Ask before running presets</label>
-      <label>Safety cut-off (seconds) <input id="set-maxhold" type="number" min="3" max="60"></label>
-    </fieldset>
+    <div class="settings-page" data-page="buttons" hidden>
+      <h2><button class="back" aria-label="Back">‹</button> Buttons</h2>
+      <fieldset>
+        <p class="hint">Tick to show, arrows to reorder. STOP is always shown on the remote.</p>
+        <ul id="button-list" class="button-list"></ul>
+      </fieldset>
+    </div>
 
-    <fieldset>
-      <legend>Pair a bed</legend>
-      <ol class="hint">
-        <li>Unplug the bed for 30 seconds, then plug it back in.</li>
-        <li>Within a minute, tap <b>Pair / pick bed</b> below and choose your <b>OKIN-…</b> bed.</li>
-        <li>If Android shows a pairing prompt, tap <b>Pair</b>.</li>
-        <li>If connecting still fails: Android <b>Settings → Connected devices → Pair new device</b>, pick the OKIN bed right after a power cycle, then come back and tap Connect.</li>
-      </ol>
-      <button id="pick">Pair / pick bed</button>
-    </fieldset>
+    <div class="settings-page" data-page="behavior" hidden>
+      <h2><button class="back" aria-label="Back">‹</button> Behavior</h2>
+      <fieldset>
+        <label class="check"><input id="set-vibrate" type="checkbox"> Vibrate on press</label>
+        <label class="check"><input id="set-confirm" type="checkbox"> Ask before running presets</label>
+        <label>Safety cut-off (seconds) <input id="set-maxhold" type="number" min="3" max="60"></label>
+      </fieldset>
+    </div>
 
-    <fieldset>
-      <legend>Advanced</legend>
-      <label class="check"><input id="set-demo" type="checkbox"> Demo mode (fake bed, nothing moves)</label>
-      <label class="check"><input id="set-debug" type="checkbox"> Show Debug tab</label>
-    </fieldset>
+    <div class="settings-page" data-page="pair" hidden>
+      <h2><button class="back" aria-label="Back">‹</button> Pair a bed</h2>
+      <fieldset>
+        <ol class="hint">
+          <li>Unplug the bed for 30 seconds, then plug it back in.</li>
+          <li>Within a minute, tap <b>Pair / pick bed</b> below and choose your <b>OKIN-…</b> bed.</li>
+          <li>If Android shows a pairing prompt, tap <b>Pair</b>.</li>
+          <li>If connecting still fails: Android <b>Settings → Connected devices → Pair new device</b>, pick the OKIN bed right after a power cycle, then come back and tap Connect.</li>
+        </ol>
+        <button id="pick">Pair / pick bed</button>
+      </fieldset>
+    </div>
 
-    <fieldset>
-      <legend>Backup</legend>
-      <button id="export">Copy settings</button>
-      <textarea id="import-text" rows="3" placeholder="Paste settings JSON here"></textarea>
-      <button id="import">Import settings</button>
-      <button id="reset" class="danger">Reset to defaults</button>
-    </fieldset>
+    <div class="settings-page" data-page="advanced" hidden>
+      <h2><button class="back" aria-label="Back">‹</button> Advanced</h2>
+      <fieldset>
+        <label class="check"><input id="set-demo" type="checkbox"> Demo mode (fake bed, nothing moves)</label>
+        <label class="check"><input id="set-debug" type="checkbox"> Show Debug tab</label>
+      </fieldset>
+    </div>
+
+    <div class="settings-page" data-page="backup" hidden>
+      <h2><button class="back" aria-label="Back">‹</button> Backup</h2>
+      <fieldset>
+        <button id="export">Copy settings</button>
+        <textarea id="import-text" rows="3" placeholder="Paste settings JSON here"></textarea>
+        <button id="import">Import settings</button>
+        <button id="reset" class="danger">Reset to defaults</button>
+      </fieldset>
+    </div>
   </section>
 
   <section id="debug" hidden>

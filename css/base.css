@@ -1,4 +1,5 @@
 /* Layout and structure. Colours come from themes.css variables. */
+[hidden] { display: none !important; }
 * { box-sizing: border-box; }
 html { font-size: calc(16px * var(--scale, 1)); }
 body {
@@ -106,3 +107,26 @@ debug-log {
 .log-tx { color: var(--muted); }
 .log-warn { color: var(--warn); }
 .log-error { color: var(--stop); }
+
+/* ---------- settings: card home + sub-pages ---------- */
+body:not(.on-remote) #stop { display: none; }
+body:not(.on-remote) { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+
+.settings-home { display: flex; flex-direction: column; gap: .7rem; }
+.card {
+  display: flex; align-items: center; gap: 1rem; width: 100%; text-align: left;
+  padding: 1rem 1.1rem; background: var(--panel); color: var(--text);
+  border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+}
+.card:active { background: var(--btn); }
+.card-icon { font-size: 1.6rem; width: 2.2rem; text-align: center; }
+.card-text { display: flex; flex-direction: column; gap: .15rem; flex: 1; }
+.card-text small { color: var(--muted); font-size: .82rem; }
+.card::after { content: '›'; color: var(--muted); font-size: 1.5rem; }
+
+.settings-page h2 { display: flex; align-items: center; gap: .5rem; margin: 0 0 .8rem; font-size: 1.2rem; }
+.back {
+  background: none; border: 0; color: var(--accent); font-size: 2rem; line-height: 1;
+  padding: 0 .4rem 0 0; cursor: pointer;
+}
+html[data-theme="xp"] .settings-page h2 { color: #0046d5; }

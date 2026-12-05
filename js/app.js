@@ -62,10 +62,21 @@ link.addEventListener('status', e => {
 });
 
 // ---------- tabs ----------
+function showSettingsPage(page, fromHistory = false) {   // page = null → card home
+  if (page && !fromHistory) history.pushState({ page }, '');   // phone back gesture returns to the cards
+  $('.settings-home').hidden = !!page;
+  document.querySelectorAll('.settings-page').forEach(p => p.hidden = p.dataset.page !== page);
+  window.scrollTo(0, 0);
+}
 document.querySelectorAll('nav button').forEach(t => t.addEventListener('click', () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === t));
   document.querySelectorAll('main > section').forEach(sec => sec.hidden = sec.id !== t.dataset.tab);
+  document.body.classList.toggle('on-remote', t.dataset.tab === 'remote');
+  if (t.dataset.tab === 'settings') showSettingsPage(null);
 }));
+document.querySelectorAll('.card').forEach(c => c.addEventListener('click', () => showSettingsPage(c.dataset.page)));
+document.querySelectorAll('.back').forEach(b => b.addEventListener('click', () => history.back()));
+window.addEventListener('popstate', e => showSettingsPage(e.state?.page || null, true));
 
 // ---------- settings ----------
 function fillSelect(sel, options, value) {

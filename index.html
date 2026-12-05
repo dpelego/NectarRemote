@@ -2,105 +2,106 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111418">
 <title>Bed Remote</title>
-<style>
-  body { font-family: system-ui, sans-serif; background:#111; color:#eee; margin:0; padding:16px; user-select:none; -webkit-user-select:none; }
-  h1 { font-size:20px; margin:0 0 12px; }
-  #status { font-size:14px; color:#aaa; margin-bottom:16px; min-height:1.2em; }
-  button { width:100%; font-size:20px; padding:22px; margin:6px 0; border:0; border-radius:12px; background:#2a2f3a; color:#fff; touch-action:none; }
-  button:active, button.held { background:#3d6df2; }
-  #connect { background:#1f7a4d; }
-  .row { display:flex; gap:10px; } .row button { flex:1; }
-  .note { font-size:12px; color:#888; margin-top:12px; }
-</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/themes.css">
 </head>
 <body>
-<h1>Bed Remote</h1>
-<div id="status">Not connected</div>
-<button id="connect">Connect to bed</button>
+<header class="titlebar">
+  <span class="title">Bed Remote</span>
+  <span id="demo-badge" class="badge" hidden>DEMO</span>
+</header>
 
-<div class="row">
-  <button class="hold" data-cmd="00000001">Head up</button>
-  <button class="hold" data-cmd="00000002">Head down</button>
+<div class="connbar">
+  <span id="status">Not connected</span>
+  <button id="connect" class="small">Connect</button>
 </div>
-<div class="row">
-  <button class="hold" data-cmd="00000004">Foot up</button>
-  <button class="hold" data-cmd="00000008">Foot down</button>
-</div>
+
+<main>
+  <section id="remote">
+    <div id="buttons" class="grid"></div>
+  </section>
+
+  <section id="settings" hidden>
+    <fieldset>
+      <legend>Display</legend>
+      <label>Theme <select id="set-theme"></select></label>
+      <label>Button style <select id="set-btnstyle"></select></label>
+      <label>Size <span id="scale-val"></span>
+        <input id="set-scale" type="range" min="0.8" max="1.6" step="0.05"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Buttons</legend>
+      <p class="hint">Tick to show, arrows to reorder. STOP is always shown.</p>
+      <ul id="button-list" class="button-list"></ul>
+    </fieldset>
+
+    <fieldset>
+      <legend>Behaviour</legend>
+      <label class="check"><input id="set-vibrate" type="checkbox"> Vibrate on press</label>
+      <label class="check"><input id="set-confirm" type="checkbox"> Ask before running presets</label>
+      <label>Safety cut-off (seconds) <input id="set-maxhold" type="number" min="3" max="60"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Pair a bed</legend>
+      <ol class="hint">
+        <li>Unplug the bed for 30 seconds, then plug it back in.</li>
+        <li>Within a minute, tap <b>Pair / pick bed</b> below and choose your <b>OKIN-…</b> bed.</li>
+        <li>If Android shows a pairing prompt, tap <b>Pair</b>.</li>
+        <li>If connecting still fails: Android <b>Settings → Connected devices → Pair new device</b>, pick the OKIN bed right after a power cycle, then come back and tap Connect.</li>
+      </ol>
+      <button id="pick">Pair / pick bed</button>
+    </fieldset>
+
+    <fieldset>
+      <legend>Advanced</legend>
+      <label class="check"><input id="set-demo" type="checkbox"> Demo mode (fake bed, nothing moves)</label>
+      <label class="check"><input id="set-debug" type="checkbox"> Show Debug tab</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Backup</legend>
+      <button id="export">Copy settings</button>
+      <textarea id="import-text" rows="3" placeholder="Paste settings JSON here"></textarea>
+      <button id="import">Import settings</button>
+      <button id="reset" class="danger">Reset to defaults</button>
+    </fieldset>
+  </section>
+
+  <section id="debug" hidden>
+    <fieldset>
+      <legend>Send a command code</legend>
+      <p class="hint">Hex, 8 digits. Sent for 500 ms then stopped. Try unknown codes one at a time.</p>
+      <label>Primary <input id="code-primary" placeholder="00001000" inputmode="text"></label>
+      <label>Secondary <input id="code-secondary" placeholder="00000000" inputmode="text"></label>
+      <button id="code-send">Send code</button>
+    </fieldset>
+    <fieldset>
+      <legend>Send raw bytes (once)</legend>
+      <input id="raw-hex" placeholder="0C02000000010000000000000000">
+      <button id="raw-send">Send raw</button>
+    </fieldset>
+    <fieldset>
+      <legend>Log <button id="log-copy" class="mini">Copy</button> <button id="log-clear" class="mini">Clear</button></legend>
+      <debug-log></debug-log>
+    </fieldset>
+  </section>
+</main>
+
 <button id="stop">STOP</button>
 
-<p class="note">Hold a button to move; release to stop. Only "Head up" is confirmed. The others are educated guesses: test each with short presses.</p>
+<nav>
+  <button data-tab="remote" class="active">Remote</button>
+  <button data-tab="settings">Settings</button>
+  <button data-tab="debug" id="tab-debug" hidden>Debug</button>
+</nav>
 
-<script>
-const SERVICE = '62741523-52f9-8864-b1ab-3b3a8d65950b';
-const WRITE_CHAR = '62741525-52f9-8864-b1ab-3b3a8d65950b';
-const REPEAT_MS = 100;        // official app repeats every 100 ms
-const MAX_HOLD_MS = 30000;    // safety: never run longer than 30 s
-
-let ch = null, timer = null, safety = null, busy = false;
-const statusEl = document.getElementById('status');
-const setStatus = t => statusEl.textContent = t;
-
-// 14-byte Okin CST frame: 0C 02 + 4-byte command + 8 zero bytes
-function frame(cmdHex) {
-  const b = new Uint8Array(14);
-  b[0] = 0x0C; b[1] = 0x02;
-  for (let i = 0; i < 4; i++) b[2 + i] = parseInt(cmdHex.substr(i * 2, 2), 16);
-  return b;
-}
-
-async function send(bytes) {
-  if (!ch || busy) return;          // skip if the previous write hasn't finished
-  busy = true;
-  try { await ch.writeValue(bytes); }
-  catch (e) { setStatus('Write failed: ' + e.message); }
-  finally { busy = false; }
-}
-
-async function stopMoving() {
-  clearInterval(timer); clearTimeout(safety); timer = null;
-  document.querySelectorAll('.held').forEach(b => b.classList.remove('held'));
-  const stop = frame('00000000');
-  for (let i = 0; i < 2; i++) {     // app sends stop twice
-    while (busy) await new Promise(r => setTimeout(r, 10));
-    await send(stop);
-  }
-}
-
-function startMoving(btn) {
-  if (!ch) { setStatus('Connect first'); return; }
-  stopMoving().then(() => {
-    btn.classList.add('held');
-    const f = frame(btn.dataset.cmd);
-    send(f);
-    timer = setInterval(() => send(f), REPEAT_MS);
-    safety = setTimeout(stopMoving, MAX_HOLD_MS);
-  });
-}
-
-document.getElementById('connect').onclick = async () => {
-  try {
-    setStatus('Pick your OKIN bed...');
-    const dev = await navigator.bluetooth.requestDevice({
-      filters: [{ namePrefix: 'OKIN' }], optionalServices: [SERVICE]
-    });
-    dev.addEventListener('gattserverdisconnected', () => { ch = null; stopMoving(); setStatus('Disconnected'); });
-    setStatus('Connecting to ' + dev.name + '...');
-    const server = await dev.gatt.connect();
-    const svc = await server.getPrimaryService(SERVICE);
-    ch = await svc.getCharacteristic(WRITE_CHAR);
-    setStatus('Connected: ' + dev.name);
-  } catch (e) { setStatus('Error: ' + e.message); }
-};
-
-document.querySelectorAll('.hold').forEach(btn => {
-  btn.addEventListener('pointerdown', e => { e.preventDefault(); startMoving(btn); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
-    btn.addEventListener(ev, () => { if (btn.classList.contains('held')) stopMoving(); }));
-});
-document.getElementById('stop').onclick = stopMoving;
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopMoving(); });
-</script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

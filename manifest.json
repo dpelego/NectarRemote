@@ -1,0 +1,17 @@
+{
+  "name": "Bed Remote",
+  "short_name": "Bed",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111418",
+  "theme_color": "#111418",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Flat", "url": "./?run=flat" },
+    { "name": "Zero-G", "url": "./?run=zero-g" },
+    { "name": "TV", "url": "./?run=tv" }
+  ]
+}

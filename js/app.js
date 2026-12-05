@@ -231,6 +231,17 @@ $('#bed-switch').addEventListener('click', async () => {
 });
 renderBeds();
 
+// ---------- install prompt (Chrome fires this only when the app isn't installed yet) ----------
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#install').hidden = false; });
+addEventListener('appinstalled', () => { installEvt = null; $('#install').hidden = true; });
+$('#install').addEventListener('click', async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  const { outcome } = await installEvt.userChoice;
+  if (outcome === 'accepted') { installEvt = null; $('#install').hidden = true; }
+});
+
 link.addEventListener('status', e => {
   $('#status').textContent = e.detail;
   $('#sb-left').textContent = link.connected ? 'Connected' : 'Ready';

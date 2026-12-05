@@ -8,13 +8,15 @@
   .connbar { background: #9bbc0f; color: #306230; border: 0; font-size: .6rem; }
   .is-connected .connbar .status { color: #0f380f; }
   main { background: #9bbc0f; }
+  :scope:not(.tprev) { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+  .tprev .nav { padding: .6rem 0 .9rem; gap: 1rem; }
   .btn .ico { display: none; }
   .btn { background: #8bac0f; color: #0f380f; font-size: .95rem; font-weight: 400; text-transform: uppercase; border-radius: 0; line-height: 1.6;
     box-shadow: 0 0 0 3px #0f380f, 4px 4px 0 3px #306230; margin: 3px 7px 7px 3px; min-height: 5rem; }
   .btn:active, .btn.active { background: #0f380f; color: #9bbc0f; }
-  .stop { left: auto; right: 2rem; width: 5.6rem; height: 5.6rem; min-height: 0; border-radius: 50%; font-size: .7rem; letter-spacing: 0; box-shadow: 0 5px 0 #5d1434; bottom: calc(5.4rem + env(safe-area-inset-bottom)); }
+  .stop { left: auto; right: 2rem; width: 5.6rem; height: 5.6rem; min-height: 0; border-radius: 50%; font-size: .7rem; letter-spacing: 0; box-shadow: 0 5px 0 #5d1434; bottom: calc(7rem + env(safe-area-inset-bottom)); }
   .stop:active { transform: translateY(3px); box-shadow: 0 2px 0 #5d1434; }
-  .nav { background: #c8c4bc; border: 0; justify-content: center; gap: 1.2rem; padding: 1rem 0 calc(1rem + env(safe-area-inset-bottom)); }
+  .nav { background: #c8c4bc; border: 0; justify-content: center; gap: 2rem; padding: 1.1rem 1rem calc(2.4rem + env(safe-area-inset-bottom)); }
   .nav button { flex: 0 0 auto; transform: rotate(-20deg); background: #8f8a95; color: #3a3845; font-size: .7rem; border-radius: 999px; padding: .6rem 1.3rem; box-shadow: 0 2px 0 #55525c; }
   .nav button.active { background: #6a6672; color: #e9e6ee; box-shadow: 0 2px 0 #3a3845; }
   fieldset, .card { background: #9bbc0f; border: 3px solid #0f380f; border-radius: 0; font-size: .7rem; line-height: 1.6; }

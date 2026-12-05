@@ -46,6 +46,7 @@ export class BedLink extends EventTarget {
     try {
       let dev = null;
       if (!pick) dev = await this._rememberedDevice();
+      if (dev) await this._waitForAdvert(dev);   // a remembered device from a fresh launch may need to be seen first
       if (!dev && auto) { this.status('Not connected — tap Connect'); return false; }  // picker needs a tap
       if (!dev) {
         this.status('Pick your bed...');
@@ -57,6 +58,19 @@ export class BedLink extends EventTarget {
       this.log('Connect failed: ' + e.message, 'error');
       return false;
     }
+  }
+
+  // Chrome can refuse gatt.connect() on a device restored by getDevices() until it has heard it advertise.
+  async _waitForAdvert(dev, ms = 4000) {
+    if (!dev.watchAdvertisements || dev.gatt.connected) return;
+    const ctl = new AbortController();
+    try {
+      await new Promise(resolve => {
+        const t = setTimeout(resolve, ms);
+        dev.addEventListener('advertisementreceived', () => { clearTimeout(t); resolve(); }, { once: true });
+        dev.watchAdvertisements({ signal: ctl.signal }).catch(e => { this.log('watchAdvertisements: ' + e.message, 'warn'); clearTimeout(t); resolve(); });
+      });
+    } finally { ctl.abort(); }
   }
 
   async _rememberedDevice() {

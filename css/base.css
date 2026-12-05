@@ -242,3 +242,20 @@ body:not(.is-connected) .connbar .status::before { content: '● '; }
 .mf-bar { display: flex; gap: .5rem; margin-bottom: .6rem; } .mf-bar .pbtn { flex: 1; }
 .st-row { display: grid; grid-template-columns: 1fr auto auto; gap: .5rem; align-items: center; padding: .45rem 0; border-top: 1px solid var(--border); font-size: .88rem; }
 .st-row .mini.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+
+/* ---------- tappable rows in Settings → Buttons ---------- */
+.row-edit { border: 1px solid var(--border); border-radius: 10px; padding: .45rem .6rem; margin-right: .5rem; color: inherit; background: color-mix(in srgb, var(--btn) 45%, transparent); }
+.row-edit .row-name { flex: 1; display: block; }
+.row-edit .row-go { color: var(--muted); font-size: .78rem; white-space: nowrap; }
+.row-edit:active { background: var(--btn); }
+
+/* ---------- collapsible sections ---------- */
+details.fold > summary { list-style: none; cursor: pointer; }
+details.fold > summary::-webkit-details-marker { display: none; }
+details.fold > summary h3 { display: flex; align-items: center; gap: .5rem; }
+details.fold > summary h3::after { content: '▾'; margin-left: auto; color: var(--muted); font-size: .9em; transition: transform .15s; }
+details.fold:not([open]) > summary h3::after { transform: rotate(-90deg); }
+fieldset.foldable > legend { cursor: pointer; }
+fieldset.foldable > legend::after { content: '▾'; margin-left: .35rem; color: var(--muted); }
+fieldset.foldable.folded > legend::after { content: '▸'; }
+fieldset.foldable.folded > :not(legend) { display: none; }

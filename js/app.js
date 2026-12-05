@@ -286,6 +286,32 @@ window.addEventListener('popstate', e => {
   showSettingsPage(e.state?.page || null, true);
 });
 
+// ---------- collapsible sections ----------
+// Settings sub-pages: every <h3> and what follows it (up to the next <h3>) folds into a <details>.
+// Debug tab: tap a box's caption to fold it. Open/closed state is remembered per section.
+const foldKey = 'bed.folds.v1';
+const folds = (() => { try { return JSON.parse(localStorage.getItem(foldKey)) || {}; } catch { return {}; } })();
+const saveFolds = () => localStorage.setItem(foldKey, JSON.stringify(folds));
+document.querySelectorAll('.settings-page').forEach(page => {
+  for (const h of [...page.querySelectorAll(':scope > h3')]) {
+    const key = page.dataset.page + ':' + h.textContent.trim();
+    const d = document.createElement('details'); d.className = 'fold'; d.open = folds[key] !== false;
+    const sum = document.createElement('summary');
+    h.before(d); sum.appendChild(h); d.appendChild(sum);
+    while (d.nextSibling && !(d.nextSibling.nodeType === 1 && d.nextSibling.matches('h3, details.fold'))) d.appendChild(d.nextSibling);
+    d.addEventListener('toggle', () => { folds[key] = d.open; saveFolds(); if (d.open && page.dataset.page === 'appearance') requestAnimationFrame(fitPreviews); });
+  }
+});
+document.querySelectorAll('#debug > fieldset').forEach(fs => {
+  const lg = fs.querySelector(':scope > legend'); if (!lg) return;
+  const key = 'debug:' + lg.firstChild.textContent.trim();
+  fs.classList.add('foldable'); fs.classList.toggle('folded', folds[key] === false);
+  lg.addEventListener('click', e => {
+    if (e.target.closest('button')) return;   // Copy / Clear in the Log caption
+    fs.classList.toggle('folded'); folds[key] = !fs.classList.contains('folded'); saveFolds();
+  });
+});
+
 // ---------- settings ----------
 function fillSelect(sel, options, value) {
   sel.innerHTML = Object.entries(options).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
@@ -317,8 +343,8 @@ function renderSettings(s) {
     const row = document.createElement('li');
     row.innerHTML = `
       <label><input type="checkbox" ${s.hidden.includes(id) ? '' : 'checked'}></label>
-      <button class="row-edit"><span class="row-ico">${iconOf(s, b) || '·'}</span><span>${labelOf(s, b)}
-        <small>${b.id.startsWith('mem') ? 'memory' : b.kind === 'hold' ? 'movement' : 'preset'}${b.confirmed ? ' · tested' : ''}</small></span></button>
+      <button class="row-edit" aria-label="Edit ${labelOf(s, b)}"><span class="row-ico">${iconOf(s, b) || '·'}</span><span class="row-name">${labelOf(s, b)}
+        <small>${b.id.startsWith('mem') ? 'memory' : b.kind === 'hold' ? 'movement' : 'preset'}${b.confirmed ? ' · tested' : ''}</small></span><span class="row-go">Edit ›</span></button>
       <span><button class="mini" data-dir="-1" ${i === 0 ? 'disabled' : ''}>▲</button><button class="mini" data-dir="1" ${i === s.order.length - 1 ? 'disabled' : ''}>▼</button></span>`;
     row.querySelector('input').addEventListener('change', e => {
       const hidden = e.target.checked ? s.hidden.filter(x => x !== id) : [...s.hidden, id];

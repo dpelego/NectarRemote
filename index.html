@@ -120,11 +120,13 @@
       </fieldset>
       <h3>Pair a bed</h3>
       <fieldset>
+        <p class="hint">Do this once per phone and bed, for example your wife's phone with her bed. Each base only talks to phones that are paired (bonded) with it, which is why your bed refused to connect at first.</p>
         <ol class="hint">
-          <li>Unplug the bed for 30 seconds, then plug it back in.</li>
-          <li>Within a minute, tap <b>Pair / pick bed</b> below and choose your <b>OKIN-…</b> bed.</li>
-          <li>If Android shows a pairing prompt, tap <b>Pair</b>.</li>
-          <li>If connecting still fails: Android <b>Settings → Connected devices → Pair new device</b>, pick the OKIN bed right after a power cycle, then come back and tap Connect.</li>
+          <li>Unplug the bed for 30 seconds, then plug it back in. The base only accepts new phones for a minute or so after power-up.</li>
+          <li>Right away, open Android <b>Settings → Connected devices → Pair new device</b> and tap the bed (<b>OKIN-</b> plus six digits). Accept the pairing prompt.</li>
+          <li>Come back here, tap <b>Pair / pick bed</b> and choose the same <b>OKIN-…</b> name.</li>
+          <li>Two beds nearby? The one with the stronger signal is closer. Or power-cycle only the bed you want, since only that one will accept pairing.</li>
+          <li>If Android's list doesn't show the bed, pair with the free nRF Connect app instead (⋮ next to the bed → Bond), like you did for yours.</li>
         </ol>
         <button id="pick" class="pbtn">Pair / pick bed</button>
         <div id="remember-note" class="note" hidden>
@@ -211,18 +213,6 @@
   </section>
 
   <section id="debug" hidden>
-    <fieldset class="memfinder">
-      <legend>Memory finder (temporary)</legend>
-      <p class="hint">Find which codes your remote's M1 and M2 use. Nothing here overwrites a memory; each Go only recalls.</p>
-      <ol class="hint">
-        <li>On the physical remote, save two clearly different positions to M1 and M2.</li>
-        <li>Tap <b>Flat</b>, then <b>Go</b> on a code and watch the bed. Flat again between tries.</li>
-        <li>When the bed goes to your M1 or M2 position, pick Memory 1 or 2 next to that code.</li>
-      </ol>
-      <div class="mf-bar"><button id="mf-flat" class="pbtn">Flat</button><button id="mf-stop" class="pbtn danger">Stop</button></div>
-      <table class="mf-table"><tbody id="mf-rows"></tbody></table>
-      <p class="hint" id="mf-status"></p>
-    </fieldset>
     <fieldset>
       <legend>Send a command code</legend>
       <p class="hint">Hex, 8 digits. Sent for 500 ms then stopped. Try unknown codes one at a time.</p>

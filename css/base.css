@@ -190,18 +190,12 @@ debug-log { display: block; height: 16rem; overflow: auto; background: var(--inp
 .modal-title { margin: 0 0 .5rem; font-size: 1.1rem; }
 .modal-body { margin: 0 0 1.1rem; color: var(--muted); line-height: 1.45; font-size: .92rem; }
 .modal-actions { display: flex; flex-direction: column; gap: .5rem; }
-.modal-actions .pbtn { width: 100%; }
+.modal-actions .pbtn { width: 100%; margin: 0; }
 .modal-actions .primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
 .note { font-size: .85rem; line-height: 1.45; padding: .7rem .8rem; border-radius: 8px; border: 1px solid var(--warn); color: var(--text); background: color-mix(in srgb, var(--warn) 12%, transparent); }
 .note code { font-size: .8rem; }
 
-/* ---------- memory finder (temporary) ---------- */
-.mf-bar { display: flex; gap: .5rem; } .mf-bar .pbtn { flex: 1; }
-.mf-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
-.mf-table td { padding: .45rem .2rem; border-top: 1px solid var(--border); vertical-align: middle; }
-.mf-table td small { color: var(--muted); }
-.mf-table select { min-width: 0 !important; }
 #ed-save { width: 100%; }
 
 /* ---------- large sizes: nothing may push the page wider than the screen ---------- */
@@ -212,8 +206,6 @@ fieldset { min-width: 0; }                                   /* fieldsets defaul
 label { flex-wrap: wrap; }
 select, input:not([type=checkbox]):not([type=range]):not([type=radio]), textarea { min-width: min(8rem, 100%); max-width: 100%; }
 .radio-cards, .radio-cards.three { grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); }
-.mf-table { table-layout: fixed; } .mf-table td:first-child { width: 45%; word-break: break-all; }
-.mf-table select { width: 100%; }
 .connbar .status { min-width: 0; overflow-wrap: anywhere; }
 .pair-rocker .rk-face { width: min(7rem, 100%); }
 .pair-slider .sl-track { width: min(4.6rem, 100%); }

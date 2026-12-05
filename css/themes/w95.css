@@ -23,7 +23,19 @@
   .nav button[data-tab="remote"] { font-weight: 700; }
   .nav button[data-tab="remote"]::before { content: '🪟 '; }
   .nav .tray { display: flex; align-items: center; margin-left: auto; padding: 0 .6rem; font-size: .75rem; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
-  fieldset, .card { background: #c0c0c0; border: 0; border-radius: 0; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+  .card { background: #c0c0c0; border: 0; border-radius: 0; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+  /* group box: etched line with the caption sitting in a gap, like a Win95 dialog */
+  fieldset { background: #c0c0c0; border: 1px solid #808080; border-radius: 0; box-shadow: 1px 1px 0 #fff, inset 1px 1px 0 #fff; padding: 1rem .8rem .8rem; margin-top: .9rem; }
+  legend { font-weight: 400; padding: 0 .25rem; background: #c0c0c0; color: #000; display: flex; align-items: center; gap: .3rem; }
+  legend .mini { padding: .05rem .5rem; font-size: .8rem; }
+  .settings-page h2, .settings-page h3 { font-weight: 700; }
+  .hint, .card-text small { color: #404040; }
+  /* sunken white fields */
+  select, input:not([type=checkbox]):not([type=range]):not([type=radio]), textarea, debug-log {
+    background: #fff; color: #000; border: 0; border-radius: 0; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff, inset 2px 2px #000, inset -2px -2px #dfdfdf; }
+  .radio-card span { border-radius: 0; border: 0; box-shadow: inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+  .radio-card input:checked + span { box-shadow: inset 1px 1px #000, inset -1px -1px #fff, inset 2px 2px #808080; outline: 1px dotted #000; outline-offset: -5px; }
+  .chip, .emo { border-radius: 0; }
   .modal { padding: 2px; border: 2px solid; border-color: #fff #000 #000 #fff; border-radius: 0; background: #c0c0c0; box-shadow: inset -1px -1px #808080, inset 1px 1px #dfdfdf; }
   .modal-title { margin: 0; padding: .25rem .4rem; color: #fff; font-size: .85rem; background: linear-gradient(90deg, #000080, #1084d0); }
   .modal-body { margin: .9rem .8rem; color: #000; } .modal-actions { padding: 0 .8rem .8rem; flex-direction: row; justify-content: flex-end; flex-wrap: wrap; }

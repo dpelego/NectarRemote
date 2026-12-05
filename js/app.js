@@ -1,4 +1,4 @@
-import { BUTTONS, frame, fromHex, toHex, SAVE_BIT, SAVABLE, MEMORY_CANDIDATES, hex8 } from './commands.js';
+import { BUTTONS, frame, fromHex, toHex, SAVE_BIT, SAVABLE } from './commands.js';
 import { BedLink } from './ble.js';
 import * as settings from './settings.js';
 import { THEMES, BUTTON_STYLES, themeById, effectiveStyle } from './themes.js';
@@ -108,7 +108,7 @@ window.addEventListener('resize', fitPreviews);
 
 // ---------- remote ----------
 const labelOf = (s, b) => s.labels[b.id] || b.label;
-const codeOf = b => (b.memory ? settings.get().memCodes[b.id] : b.code);
+const codeOf = b => b.code;
 const iconOf = (s, b) => (b.id in s.icons ? s.icons[b.id] : b.icon);
 const PAIR_LABEL = { head: 'Head', foot: 'Foot', both: 'Both' };
 
@@ -129,7 +129,7 @@ function renderRemote(s) {
       grid.appendChild(el);
       continue;
     }
-    if (s.hidden.includes(id) || (b.memory && s.memCodes[id] == null)) continue;
+    if (s.hidden.includes(id)) continue;
     const el = document.createElement('bed-button');
     el.id = b.id;
     el.dataset.id = b.id;
@@ -269,7 +269,7 @@ function renderSettings(s) {
     row.innerHTML = `
       <label><input type="checkbox" ${s.hidden.includes(id) ? '' : 'checked'}></label>
       <button class="row-edit"><span class="row-ico">${iconOf(s, b) || '·'}</span><span>${labelOf(s, b)}
-        <small>${b.memory ? (s.memCodes[id] == null ? 'memory · not set up yet (Debug → Memory finder)' : 'memory') : b.kind === 'hold' ? 'movement' : 'preset'}${b.confirmed ? ' · tested' : ''}</small></span></button>
+        <small>${b.id.startsWith('mem') ? 'memory' : b.kind === 'hold' ? 'movement' : 'preset'}${b.confirmed ? ' · tested' : ''}</small></span></button>
       <span><button class="mini" data-dir="-1" ${i === 0 ? 'disabled' : ''}>▲</button><button class="mini" data-dir="1" ${i === s.order.length - 1 ? 'disabled' : ''}>▼</button></span>`;
     row.querySelector('input').addEventListener('change', e => {
       const hidden = e.target.checked ? s.hidden.filter(x => x !== id) : [...s.hidden, id];
@@ -532,29 +532,6 @@ $('#remember-status').textContent = !navigator.bluetooth ? 'No Bluetooth in this
   ? 'This Chrome remembers your bed, so the app can reconnect on its own when it opens.'
   : 'This Chrome forgets your bed when the app closes, so you pick it once per launch. See below to fix that.';
 
-// ---------- TEMPORARY: Memory finder (Debug tab). Delete once M1/M2 are identified. ----------
-function renderMemFinder() {
-  const s = settings.get();
-  $('#mf-rows').innerHTML = MEMORY_CANDIDATES.map(c => {
-    const v = Object.entries(s.memCodes).find(([, code]) => code === c.code)?.[0] || '';
-    return `<tr><td><code>${hex8(c.code)}</code><br><small>${c.note}</small></td>
-      <td><button class="mini mf-go" data-code="${c.code}">Go</button></td>
-      <td><select class="mf-pick" data-code="${c.code}"><option value="">-</option>
-        <option value="mem1" ${v === 'mem1' ? 'selected' : ''}>Memory 1</option><option value="mem2" ${v === 'mem2' ? 'selected' : ''}>Memory 2</option></select></td></tr>`;
-  }).join('');
-  $('#mf-rows').querySelectorAll('.mf-go').forEach(b => b.addEventListener('click', () => link.preset('debug', Number(b.dataset.code))));
-  $('#mf-rows').querySelectorAll('.mf-pick').forEach(sel => sel.addEventListener('change', () => {
-    const memCodes = { ...settings.get().memCodes };
-    for (const k of Object.keys(memCodes)) if (memCodes[k] === Number(sel.dataset.code)) delete memCodes[k];
-    if (sel.value) memCodes[sel.value] = Number(sel.dataset.code);
-    settings.set({ memCodes });
-    renderMemFinder();
-  }));
-  $('#mf-status').textContent = `Memory 1: ${s.memCodes.mem1 != null ? hex8(s.memCodes.mem1) : 'not set'} · Memory 2: ${s.memCodes.mem2 != null ? hex8(s.memCodes.mem2) : 'not set'}`;
-}
-$('#mf-flat').addEventListener('click', () => link.preset('debug', byId.flat.code));
-$('#mf-stop').addEventListener('click', () => link.stop());
-renderMemFinder();
 function renderAll(s) { applyLook(s); renderRemote(s); renderSettings(s); }
 settings.subscribe(renderAll);
 renderAll(settings.get());

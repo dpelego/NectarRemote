@@ -30,6 +30,19 @@ export const BUTTONS = [
 export const SAVE_BIT = 0x08000000;
 export const SAVABLE = ['zero-g', 'lounge', 'tv', 'mem1', 'mem2'];
 
+// Plain-words name for a primary code, for the log.
+export function describeCode(code) {
+  code >>>= 0;
+  if (code === 0) return 'Stop';
+  const hit = BUTTONS.find(b => b.code === code);
+  if (hit) return hit.label;
+  if ((code & SAVE_BIT) && code !== SAVE_BIT) return 'Save position → ' + describeCode(code & ~SAVE_BIT);
+  const singles = BUTTONS.filter(b => b.kind === 'hold' && b.code && (b.code & (b.code - 1)) === 0 && (code & b.code));
+  if (singles.length > 1 && singles.reduce((m, b) => m | b.code, 0) === code) return singles.map(b => b.label).join(' + ');
+  return 'Unknown code ' + hex8(code);
+}
+export const describeFrame = bytes => describeCode(new DataView(bytes.buffer, bytes.byteOffset).getUint32(2));
+
 export const hex8 = n => (n >>> 0).toString(16).toUpperCase().padStart(8, '0');
 
 export const STOP = 0x00000000;

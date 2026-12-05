@@ -1,6 +1,6 @@
 // Connection + command loop. Two modes: 'real' (Web Bluetooth) and 'demo' (fake bed).
 // Motion state is published as a 'motion' event: detail = null | { id, kind: 'move' | 'preset' }.
-import { SERVICE, WRITE_CHAR, REPEAT_MS, PRESET_MS, STOP, frame, toHex } from './commands.js';
+import { SERVICE, WRITE_CHAR, REPEAT_MS, PRESET_MS, STOP, frame, toHex, describeFrame, describeCode } from './commands.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -18,6 +18,8 @@ export class BedLink extends EventTarget {
     this.active = null;
     this.queue = Promise.resolve();
     this.autoReconnect = true;
+    this.presetStop = 'zeros';  // how STOP interrupts a running preset (see Debug → Stop tester)
+    this.lastPreset = 0;
     this._manual = false;
     // coming back to the app (screen on, tab visible) → reconnect if the link dropped
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this._maybeReconnect(); });
@@ -171,10 +173,11 @@ export class BedLink extends EventTarget {
   // ---------- writing ----------
   _write(bytes) {
     this.queue = this.queue.then(async () => {
-      if (this.mode === 'demo') { this.log('→ ' + toHex(bytes), 'tx'); await sleep(20); return; }
+      const line = `→ ${describeFrame(bytes)}  ${toHex(bytes)}`;
+      if (this.mode === 'demo') { this.log(line, 'tx'); await sleep(20); return; }
       if (!this.char) throw new Error('Not connected');
       await this.char.writeValueWithResponse(bytes);
-      this.log('→ ' + toHex(bytes), 'tx');
+      this.log(line, 'tx');
     }).catch(e => this.log('Write failed: ' + e.message, 'error'));
     return this.queue;
   }
@@ -207,6 +210,7 @@ export class BedLink extends EventTarget {
   start(id, code) {
     if (!this.connected) { this._need(() => this.start(id, code), id); return; }
     this._halt();
+    this.log(`▶ ${describeCode(code)} (until stopped)`);
     this._setActive({ id, kind: 'move' });
     this._stream(frame(code));
     this.safetyTimer = setTimeout(() => { this.log('Safety cut-off: stopping', 'warn'); this.stop(); }, this.maxMoveMs);
@@ -215,11 +219,33 @@ export class BedLink extends EventTarget {
   async stop() {
     if (!this.connected) { this._halt(); return; }
     const wasPreset = this.active?.kind === 'preset';
+    this.log(wasPreset ? `■ STOP pressed during a preset (method: ${this.presetStop})` : '■ STOP');
     this._halt();
-    if (wasPreset) {
-      // Not yet verified whether a stop frame interrupts a preset; stream stops for 500 ms to be safe.
-      this._stream(frame(STOP)); await sleep(PRESET_MS); this.streamToken++;
-    }
+    if (wasPreset) await this._interrupt(this.presetStop);
+    await this._sendStop();
+  }
+
+  // Ways to interrupt a preset the base is driving on its own. Which one works is found with Debug → Stop tester.
+  static STOP_METHODS = {
+    zeros:    { label: 'Stop frames for 1 s', code: () => STOP, ms: 1000 },
+    repeat:   { label: 'Send the same preset again', code: l => l.lastPreset, ms: 300 },
+    headdown: { label: 'Short Head down tap', code: () => 0x02, ms: 300 },
+    headup:   { label: 'Short Head up tap', code: () => 0x01, ms: 300 },
+    footdown: { label: 'Short Foot down tap', code: () => 0x08, ms: 300 },
+  };
+  async _interrupt(method) {
+    const m = BedLink.STOP_METHODS[method] || BedLink.STOP_METHODS.zeros;
+    const token = this.streamToken + 1;
+    this._stream(frame(m.code(this)));
+    await sleep(m.ms);
+    if (token === this.streamToken) this.streamToken++;
+  }
+  // Debug: try one interrupt method right now (start a preset first).
+  async tryStop(method) {
+    if (!this.connected) { this._need(null, 'debug'); return; }
+    this.log(`■ Stop test: ${BedLink.STOP_METHODS[method].label}`);
+    this._halt();
+    await this._interrupt(method);
     await this._sendStop();
   }
 
@@ -227,6 +253,8 @@ export class BedLink extends EventTarget {
   async preset(id, code) {
     if (!this.connected) { this._need(() => this.preset(id, code), id); return; }
     this._halt();
+    this.log(`▶ ${describeCode(code)} (preset; the bed finishes it on its own)`);
+    this.lastPreset = code;
     this._setActive({ id, kind: 'preset' });
     const token = this.streamToken + 1;
     this._stream(frame(code));
@@ -241,6 +269,7 @@ export class BedLink extends EventTarget {
   async burst(code) {
     if (!this.connected) { this._need(null, 'save'); return false; }
     this._halt();
+    this.log(`▶ ${describeCode(code)}`);
     this._stream(frame(code));
     await sleep(PRESET_MS);
     this.streamToken++;

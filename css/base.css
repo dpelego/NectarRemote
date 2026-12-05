@@ -237,3 +237,8 @@ body:not(.is-connected) .connbar .status::before { content: '● '; }
 .bed-row small { grid-column: 1; color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
 .bed-row .bed-on { color: var(--ok); font-weight: 600; }
 .bed-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: .35rem; }
+
+/* ---------- stop tester (temporary) ---------- */
+.mf-bar { display: flex; gap: .5rem; margin-bottom: .6rem; } .mf-bar .pbtn { flex: 1; }
+.st-row { display: grid; grid-template-columns: 1fr auto auto; gap: .5rem; align-items: center; padding: .45rem 0; border-top: 1px solid var(--border); font-size: .88rem; }
+.st-row .mini.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }

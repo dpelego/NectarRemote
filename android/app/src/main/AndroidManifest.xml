@@ -49,13 +49,57 @@
         <receiver
             android:name=".BedWidget"
             android:exported="true"
-            android:label="Bed remote">
+            android:label="Bed remote (full)">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/bed_widget_info" />
+        </receiver>
+        <receiver
+            android:name=".BarWidget"
+            android:exported="true"
+            android:label="Bed presets bar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_bar" />
+        </receiver>
+        <receiver
+            android:name=".SquareWidget"
+            android:exported="true"
+            android:label="Bed favorites">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_square" />
+        </receiver>
+        <receiver
+            android:name=".PadWidget"
+            android:exported="true"
+            android:label="Bed head &amp; foot">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_pad" />
+        </receiver>
+        <receiver
+            android:name=".SingleWidget"
+            android:exported="true"
+            android:label="Bed button">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_single" />
         </receiver>
     </application>
 </manifest>

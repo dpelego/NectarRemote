@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_desc">Bed remote: presets, memories and Head/Foot. Resize for more buttons.</string>
+    <string name="desc_bar">One row of presets. Pick any four.</string>
+    <string name="desc_square">Four big buttons, easy to hit in the dark.</string>
+    <string name="desc_pad">Head and Foot up/down. Tap to start, tap again to stop.</string>
+    <string name="desc_single">One button, e.g. Zero-G. Add as many as you like.</string>
 </resources>

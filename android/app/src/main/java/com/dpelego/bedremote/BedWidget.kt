@@ -12,18 +12,39 @@ import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 
+/** The five entries in the launcher's widget list. Same widget underneath, different starting size and buttons. */
+class BarWidget : BedWidget()      // B. preset bar, 4×1
+class SquareWidget : BedWidget()   // C. favorites, 2×2
+class PadWidget : BedWidget()      // D. head & foot rockers, 2×2
+class SingleWidget : BedWidget()   // E. one button, 1×1
+
 /**
  * One widget that adapts to its size: 1×1 shows your first button, a 4×1 row shows four,
  * 4×2 and up shows the bed name, Head/Foot rockers and presets. Taps go to BedService.
  */
-class BedWidget : AppWidgetProvider() {
+open class BedWidget : AppWidgetProvider() {
 
     override fun onUpdate(ctx: Context, mgr: AppWidgetManager, ids: IntArray) { ids.forEach { render(ctx, mgr, it) } }
     override fun onAppWidgetOptionsChanged(ctx: Context, mgr: AppWidgetManager, id: Int, options: Bundle) { render(ctx, mgr, id) }
     override fun onDeleted(ctx: Context, ids: IntArray) { val p = Prefs(ctx); ids.forEach { p.deleteWidget(it) } }
 
     companion object {
-        fun ids(ctx: Context): IntArray = AppWidgetManager.getInstance(ctx).getAppWidgetIds(ComponentName(ctx, BedWidget::class.java))
+        private val KINDS = listOf(BedWidget::class.java, BarWidget::class.java, SquareWidget::class.java, PadWidget::class.java, SingleWidget::class.java)
+
+        fun ids(ctx: Context): IntArray {
+            val m = AppWidgetManager.getInstance(ctx)
+            return KINDS.flatMap { m.getAppWidgetIds(ComponentName(ctx, it)).toList() }.toIntArray()
+        }
+
+        /** Starting buttons for a new widget, by which entry it was added from. */
+        fun defaultsFor(ctx: Context, id: Int): List<String> =
+            when (AppWidgetManager.getInstance(ctx).getAppWidgetInfo(id)?.provider?.className?.substringAfterLast('.')) {
+                "BarWidget" -> listOf("flat", "zero-g", "tv", "mem1")
+                "SquareWidget" -> listOf("flat", "zero-g", "mem1", "mem2")
+                "PadWidget" -> listOf("head", "foot")
+                "SingleWidget" -> listOf("zero-g")
+                else -> Codes.DEFAULT_ITEMS
+            }
         fun updateAll(ctx: Context) { val m = AppWidgetManager.getInstance(ctx); ids(ctx).forEach { render(ctx, m, it) } }
         fun updateFor(ctx: Context, address: String) {
             val m = AppWidgetManager.getInstance(ctx); val p = Prefs(ctx)

@@ -4,7 +4,7 @@ import android.content.Context
 import org.json.JSONObject
 
 /** Small key-value store shared by the app bridge, the widget and its service. */
-class Prefs(ctx: Context) {
+class Prefs(private val ctx: Context) {
     private val sp = ctx.applicationContext.getSharedPreferences("bed", Context.MODE_PRIVATE)
 
     // ---- settings pushed from the web app (labels, icons, bed nicknames, timings) ----
@@ -43,7 +43,7 @@ class Prefs(ctx: Context) {
     fun widget(id: Int) = WidgetCfg(
         sp.getString("w$id.bed", null) ?: lastBed,
         sp.getString("w$id.look", "you")!!,
-        sp.getString("w$id.items", null)?.split(",")?.filter { Codes.item(it) != null } ?: Codes.DEFAULT_ITEMS,
+        sp.getString("w$id.items", null)?.split(",")?.filter { Codes.item(it) != null } ?: BedWidget.defaultsFor(ctx, id),
     )
     fun saveWidget(id: Int, cfg: WidgetCfg) = sp.edit()
         .putString("w$id.bed", cfg.bed).putString("w$id.look", cfg.look).putString("w$id.items", cfg.items.joinToString(",")).apply()

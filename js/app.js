@@ -6,7 +6,7 @@ import './components/bed-button.js';
 import './components/bed-pair.js';
 import { EMOJI, searchEmoji } from './emoji.js';
 import * as custom from './custom-themes.js';
-import { ask, tell, sure } from './components/modal.js';
+import { ask, tell, sure, choose } from './components/modal.js';
 import './components/debug-log.js';
 
 const $ = sel => document.querySelector(sel);
@@ -288,6 +288,38 @@ window.addEventListener('popstate', e => {
   showSettingsPage(e.state?.page || null, true);
 });
 
+// ---------- visual pickers: a <select> becomes a button that opens a grid of previews ----------
+const demo = (style, { iconpos, align } = {}, two = true) =>
+  `<div class="style-demo" data-btnstyle="${style}"${iconpos ? ` data-iconpos="${iconpos}"` : ''}${align && align !== 'auto' ? ` data-align="${align}"` : ''}>` +
+  `<div class="grid${two ? '' : ' one'}">${two ? '<div class="btn move"><span class="ico">⬆️</span><span class="lbl">Head</span></div>' : ''}` +
+  `<div class="btn preset"><span class="ico">🛏️</span><span class="lbl">${two ? 'Flat' : 'Zero-G'}</span></div></div></div>`;
+const pickers = [];
+function visualSelect(sel, build) {
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'pick-btn';
+  sel.hidden = true; sel.after(btn);
+  const refresh = () => { btn.textContent = sel.selectedOptions[0]?.textContent || ''; btn.disabled = sel.disabled; };
+  btn.addEventListener('click', async e => {
+    e.preventDefault();
+    const { title, tiles, vars } = build();
+    const v = await choose({ title, tiles, current: sel.value, vars });
+    if (v != null && v !== sel.value) { sel.value = v; sel.dispatchEvent(new Event('change')); }
+    refresh();
+  });
+  pickers.push(refresh);
+}
+function refreshPickers() { pickers.forEach(f => f()); }
+const optionTiles = (sel, html) => [...sel.options].map(o => ({ value: o.value, label: o.textContent, html: html(o.value) }));
+const appStyle = () => { const s = settings.get(); return effectiveStyle(resolveTheme(s), s); };
+const appPos = () => { const s = settings.get(); return resolveTheme(s).custom?.iconPos || s.iconPos; };
+
+visualSelect($('#set-iconpos'), () => ({ title: 'Icon position', tiles: optionTiles($('#set-iconpos'), v => demo(appStyle(), { iconpos: v, align: settings.get().align }, false)) }));
+visualSelect($('#set-align'), () => ({ title: 'Alignment', tiles: optionTiles($('#set-align'), v => demo(appStyle(), { iconpos: appPos(), align: v }, false)) }));
+visualSelect($('#tb-style'), () => ({ title: 'Button style', vars: custom.cssVars(draft),
+  tiles: BUTTON_STYLES.map(b => ({ value: b.id, label: b.name, html: demo(b.id, { iconpos: draft.iconPos || settings.get().iconPos }) })) }));
+visualSelect($('#tb-iconpos'), () => ({ title: 'Icon position', vars: custom.cssVars(draft),
+  tiles: optionTiles($('#tb-iconpos'), v => demo(draft.style, { iconpos: v || settings.get().iconPos }, false)) }));
+
 // ---------- collapsible sections ----------
 // Settings sub-pages: every <h3> and what follows it (up to the next <h3>) folds into a <details>.
 // Debug tab: tap a box's caption to fold it. Open/closed state is remembered per section.
@@ -378,6 +410,7 @@ function renderSettings(s) {
   $('#iconpos-note').hidden = !themePos;
   document.querySelectorAll('input[name=layout]').forEach(r => r.checked = r.value === s.layout);
   renderStyleGrid(s, theme);
+  refreshPickers();
 }
 
 // ---------- button style gallery ----------
@@ -564,6 +597,7 @@ function buildBuilderForm() {
   $('#tb-grad').hidden = w.type !== 'gradient';
   $('#tb-photo').hidden = w.type !== 'photo';
   $('#tb-photo-msg').textContent = draft._photo ? 'Photo selected.' : 'No photo yet.';
+  refreshPickers();
 }
 function renderBuilderPreview() {
   const t = custom.asTheme(draft);

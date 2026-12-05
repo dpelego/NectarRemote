@@ -271,3 +271,17 @@ a.card { color: inherit; text-decoration: none; }
 details.fold > summary h3 { margin-bottom: .15rem; }
 .fold-tag { display: block; color: var(--muted); font-size: .8rem; margin-bottom: .8rem; }
 details.fold[open] > summary .fold-tag { display: none; }
+
+/* ---------- visual pickers (button style, icon position, alignment) ---------- */
+.modal.wide { width: min(30rem, calc(100vw - 1.5rem)); }
+.tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; max-height: 62vh; overflow-y: auto; padding: .2rem; margin-bottom: .4rem; }
+.pick-tile { background: none; border: 0; padding: 0; color: var(--text); text-align: left; font: inherit; }
+.pick-tile .style-demo { height: 5.4rem; }
+.style-demo .grid.one { grid-template-columns: 1fr; }
+.pick-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; margin: .5rem 0; }
+.pick-btn { display: inline-flex; align-items: center; gap: .4rem; background: var(--input); color: var(--text); border: 1px solid var(--border);
+  border-radius: 10px; padding: .45rem .7rem; font: inherit; font-size: .9rem; cursor: pointer; min-width: 9rem; justify-content: space-between; }
+.pick-btn::after { content: '›'; color: var(--muted); font-size: 1.1em; }
+.pick-btn:disabled { opacity: .55; }
+.pick-tile .style-demo .grid { zoom: .55; }
+.pick-tile .btn .lbl { overflow-wrap: normal; white-space: nowrap; }

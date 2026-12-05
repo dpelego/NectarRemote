@@ -6,6 +6,7 @@ import './components/bed-button.js';
 import './components/bed-pair.js';
 import { EMOJI, searchEmoji } from './emoji.js';
 import * as custom from './custom-themes.js';
+import { ask, tell, sure } from './components/modal.js';
 import './components/debug-log.js';
 
 const $ = sel => document.querySelector(sel);
@@ -152,9 +153,9 @@ document.addEventListener('bed-toggle', e => {
 });
 document.addEventListener('bed-start', e => { const b = byId[e.detail.id]; link.start(b.id, b.code); });
 document.addEventListener('bed-end', () => link.stop());
-document.addEventListener('bed-preset', e => {
+document.addEventListener('bed-preset', async e => {
   const b = byId[e.detail.id];
-  if (settings.get().confirmPresets && !confirm(`Move bed to ${b.label}?`)) return;
+  if (settings.get().confirmPresets && !(await sure(`Move to ${labelOf(settings.get(), b)}?`, 'The bed will move on its own until it reaches this position.', 'Move'))) return;
   link.preset(b.id, b.code);
 });
 $('#stop').addEventListener('click', () => {
@@ -241,7 +242,10 @@ function renderSettings(s) {
   const locked = theme.style === 'theme';
   $('#style-grid').hidden = locked;
   $('#iconpos-row').hidden = locked;
-  $('#set-iconpos').value = s.iconPos;
+  const themePos = theme.custom?.iconPos;
+  $('#set-iconpos').value = themePos || s.iconPos;
+  $('#set-iconpos').disabled = !!themePos;
+  $('#iconpos-note').hidden = !themePos;
   document.querySelectorAll('input[name=layout]').forEach(r => r.checked = r.value === s.layout);
   renderStyleGrid(s, theme);
 }
@@ -254,10 +258,35 @@ function renderStyleGrid(s, theme) {
     grid.innerHTML = BUTTON_STYLES.map(st => `<div class="style-tile" role="button" tabindex="0" data-style="${st.id}">
       <div class="style-demo" data-btnstyle="${st.id}"><div class="grid"><div class="btn move"><span class="ico">⬆️</span><span class="lbl">Head</span></div>
       <div class="btn preset"><span class="ico">🛏️</span><span class="lbl">Flat</span></div></div></div><span class="sname">${st.name}${st.id === theme.defaultStyle ? ' · default' : ''}</span></div>`).join('');
-    grid.querySelectorAll('.style-tile').forEach(t => t.addEventListener('click', () => settings.set({ buttonStyle: t.dataset.style === theme.defaultStyle ? 'auto' : t.dataset.style })));
+    grid.querySelectorAll('.style-tile').forEach(t => t.addEventListener('click', () => pickStyle(t.dataset.style)));
     grid.dataset.theme = theme.id;
   }
   grid.querySelectorAll('.style-tile').forEach(t => t.classList.toggle('current', t.dataset.style === current));
+}
+
+async function pickStyle(styleId) {
+  const s = settings.get(), theme = resolveTheme(s);
+  if (!theme.custom) return settings.set({ buttonStyle: styleId === theme.defaultStyle ? 'auto' : styleId });
+  const ct = theme.custom;
+  if (styleId === ct.style) return;
+  const name = id => BUTTON_STYLES.find(b => b.id === id)?.name || id;
+  const choice = await ask({
+    title: `Change ${ct.name}'s buttons?`,
+    body: `${ct.name} was designed with ${name(ct.style)} buttons. Switching to ${name(styleId)} changes the look you built, everywhere this theme is used.`,
+    buttons: [
+      { label: `Update ${ct.name}`, value: 'update', kind: 'primary' },
+      { label: 'Save as a new theme', value: 'copy' },
+      { label: 'Keep it as it is', value: null },
+    ],
+  });
+  if (choice === 'update') custom.save({ ...ct, style: styleId });
+  if (choice === 'copy') {
+    const copy = { ...structuredClone(ct), id: custom.newTheme().id, name: `${ct.name} (${name(styleId)})`, style: styleId };
+    const photo = ct.wallpaper?.type === 'photo' ? custom.loadPhoto(ct.id) : null;
+    try { if (photo) custom.storePhoto(copy.id, photo); } catch { copy.wallpaper = { ...copy.wallpaper, type: 'none' }; }
+    custom.save(copy);
+    settings.set({ theme: 'custom:' + copy.id });
+  }
 }
 
 // ---------- button editor + icon picker ----------
@@ -321,26 +350,26 @@ $('#set-debug').addEventListener('change', e => settings.set({ debug: e.target.c
 
 $('#export').addEventListener('click', async () => {
   const json = settings.exportJson();
-  try { await navigator.clipboard.writeText(json); alert('Settings copied to clipboard.'); }
-  catch { $('#import-text').value = json; alert('Copy the text in the box below.'); }
+  try { await navigator.clipboard.writeText(json); tell('Settings copied', 'Paste them into Import on another phone to copy your setup.'); }
+  catch { $('#import-text').value = json; tell('Copy manually', 'Your settings are in the box below; select and copy them.'); }
 });
 $('#import').addEventListener('click', () => {
-  try { settings.importJson($('#import-text').value); alert('Settings imported.'); }
-  catch (e) { alert('That is not valid settings JSON: ' + e.message); }
+  try { settings.importJson($('#import-text').value); tell('Settings imported', 'Everything from the pasted settings is now active.'); }
+  catch (e) { tell('Could not import', 'That text is not valid settings JSON: ' + e.message); }
 });
-$('#reset').addEventListener('click', () => { if (confirm('Reset all settings?')) settings.reset(); });
+$('#reset').addEventListener('click', async () => { if (await sure('Reset all settings?', 'Themes, buttons, labels and behavior go back to the defaults. Custom themes are deleted too.', 'Reset', 'danger')) settings.reset(); });
 
 // ---------- debug ----------
-$('#raw-send').addEventListener('click', () => {
+$('#raw-send').addEventListener('click', async () => {
   const bytes = fromHex($('#raw-hex').value);
-  if (!bytes) return alert('Enter hex bytes, e.g. 0C02000000010000000000000000');
-  if (bytes.length !== 14 && !confirm(`That is ${bytes.length} bytes, not 14. Send anyway?`)) return;
+  if (!bytes) return tell('Not hex', 'Enter hex bytes, e.g. 0C02000000010000000000000000');
+  if (bytes.length !== 14 && !(await sure('Unusual length', `That is ${bytes.length} bytes; the bed expects 14. Send anyway?`, 'Send'))) return;
   link.raw(bytes);
 });
 $('#code-send').addEventListener('click', () => {
   const p = parseInt($('#code-primary').value, 16);
   const sec = parseInt($('#code-secondary').value || '0', 16);
-  if (Number.isNaN(p) || Number.isNaN(sec)) return alert('Enter hex codes, e.g. 00001000');
+  if (Number.isNaN(p) || Number.isNaN(sec)) return tell('Not hex', 'Enter 8-digit hex codes, e.g. 00001000');
   $('#raw-hex').value = toHex(frame(p, sec));
   link.preset('debug', p);   // streams 500 ms then stops, like the official app
 });
@@ -421,16 +450,16 @@ $('#tb-file').addEventListener('change', async e => {
 $('#tb-save').addEventListener('click', () => {
   const ct = structuredClone({ ...draft, _photo: undefined });
   if (ct.wallpaper.type === 'photo') {
-    if (!draft._photo) return alert('Pick a photo first, or choose another wallpaper.');
+    if (!draft._photo) return tell('No photo yet', 'Pick a photo first, or choose another wallpaper.');
     try { custom.storePhoto(ct.id, draft._photo); }
-    catch { return alert('That photo is too big to store on this phone. Try a smaller one.'); }
+    catch { return tell('Photo too big', 'There is not enough room to store that photo on this phone. Try a smaller one.'); }
   }
   custom.save(ct);
   settings.set({ theme: 'custom:' + ct.id });
   history.back();
 });
-$('#tb-delete').addEventListener('click', () => {
-  if (!confirm(`Delete "${draft.name}"?`)) return;
+$('#tb-delete').addEventListener('click', async () => {
+  if (!(await sure(`Delete "${draft.name}"?`, 'This custom theme and its wallpaper are removed from this phone.', 'Delete', 'danger'))) return;
   custom.remove(draft.id);
   history.back();
 });

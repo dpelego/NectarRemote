@@ -75,6 +75,7 @@
         <label id="iconpos-row">Icon position <select id="set-iconpos">
           <option value="top">Above the label</option><option value="left">Left of the label</option>
           <option value="right">Right of the label</option><option value="bottom">Below the label</option></select></label>
+        <p class="hint" id="iconpos-note" hidden>Set by your custom theme. Edit the theme to change it.</p>
         <label>Size <span id="scale-val"></span>
           <input id="set-scale" type="range" min="0.8" max="1.6" step="0.05"></label>
       </fieldset>
@@ -221,6 +222,12 @@
   <button data-tab="debug" id="tab-debug" hidden><span data-label="navDebug">Debug</span></button>
   <span class="tray" id="clock"></span>
 </nav>
+
+<dialog id="modal" class="modal">
+  <h3 class="modal-title"></h3>
+  <p class="modal-body"></p>
+  <div class="modal-actions"></div>
+</dialog>
 
 <script type="module" src="js/app.js"></script>
 </body>

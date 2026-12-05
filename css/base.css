@@ -178,3 +178,15 @@ debug-log { display: block; height: 16rem; overflow: auto; background: var(--inp
 #tb-grad { display: flex; flex-direction: column; gap: .5rem; }
 .pbtn.primary { width: 100%; background: var(--accent); color: var(--accent-text); border: 0; margin-bottom: .6rem; }
 #tb-delete { width: 100%; }
+
+/* ---------- in-page dialog ---------- */
+.modal { border: 1px solid var(--border); border-radius: 16px; padding: 1.2rem; width: min(22rem, calc(100vw - 2rem));
+  background: var(--panel); color: var(--text); font-family: var(--font); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+.modal::backdrop { background: rgba(0,0,0,.55); backdrop-filter: blur(3px); }
+.modal[open] { animation: modal-in .16s ease-out; }
+@keyframes modal-in { from { transform: translateY(10px) scale(.97); opacity: 0; } }
+.modal-title { margin: 0 0 .5rem; font-size: 1.1rem; }
+.modal-body { margin: 0 0 1.1rem; color: var(--muted); line-height: 1.45; font-size: .92rem; }
+.modal-actions { display: flex; flex-direction: column; gap: .5rem; }
+.modal-actions .pbtn { width: 100%; }
+.modal-actions .primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }

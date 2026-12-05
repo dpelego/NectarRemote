@@ -72,6 +72,7 @@
           <label class="radio-card"><input type="radio" name="layout" value="rocker"><span><b>Rocker</b><small>One see-saw per motor</small></span></label>
           <label class="radio-card"><input type="radio" name="layout" value="slider"><span><b>Slider</b><small>Drag up or down</small></span></label>
         </div>
+        <label class="check"><input id="set-fill" type="checkbox"> Fill the screen (buttons grow to use the empty space)</label>
         <label class="check"><input id="set-icons" type="checkbox"> Show icons on buttons</label>
         <label id="iconpos-row">Icon position <select id="set-iconpos">
           <option value="top">Above the label</option><option value="left">Left of the label</option>
@@ -221,13 +222,6 @@
   </section>
 
   <section id="debug" hidden>
-    <fieldset>
-      <legend>Stop tester (temporary)</legend>
-      <p class="hint">Find out how to stop a preset halfway. Start one, wait a couple of seconds, then tap one method and watch whether the bed stops. Repeat with the next method.</p>
-      <div class="mf-bar"><button id="st-zg" class="pbtn">Start Zero-G</button><button id="st-flat" class="pbtn">Start Flat</button></div>
-      <div id="st-rows"></div>
-      <p class="hint">Pick the one that worked with "Use", and STOP will use it from then on.</p>
-    </fieldset>
     <fieldset>
       <legend>Send a command code</legend>
       <p class="hint">Hex, 8 digits. Sent for 500 ms then stopped. Try unknown codes one at a time.</p>

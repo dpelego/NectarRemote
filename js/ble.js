@@ -240,14 +240,6 @@ export class BedLink extends EventTarget {
     await sleep(m.ms);
     if (token === this.streamToken) this.streamToken++;
   }
-  // Debug: try one interrupt method right now (start a preset first).
-  async tryStop(method) {
-    if (!this.connected) { this._need(null, 'debug'); return; }
-    this.log(`■ Stop test: ${BedLink.STOP_METHODS[method].label}`);
-    this._halt();
-    await this._interrupt(method);
-    await this._sendStop();
-  }
 
   // One-shot preset: stream 500 ms like the official app, then the base finishes the move itself.
   async preset(id, code) {

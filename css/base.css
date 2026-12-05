@@ -238,10 +238,6 @@ body:not(.is-connected) .connbar .status::before { content: '● '; }
 .bed-row .bed-on { color: var(--ok); font-weight: 600; }
 .bed-actions { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: .35rem; }
 
-/* ---------- stop tester (temporary) ---------- */
-.mf-bar { display: flex; gap: .5rem; margin-bottom: .6rem; } .mf-bar .pbtn { flex: 1; }
-.st-row { display: grid; grid-template-columns: 1fr auto auto; gap: .5rem; align-items: center; padding: .45rem 0; border-top: 1px solid var(--border); font-size: .88rem; }
-.st-row .mini.on { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
 
 /* ---------- tappable rows in Settings → Buttons ---------- */
 .row-edit { border: 1px solid var(--border); border-radius: 10px; padding: .45rem .6rem; margin-right: .5rem; color: inherit; background: color-mix(in srgb, var(--btn) 45%, transparent); }
@@ -259,3 +255,11 @@ fieldset.foldable > legend { cursor: pointer; }
 fieldset.foldable > legend::after { content: '▾'; margin-left: .35rem; color: var(--muted); }
 fieldset.foldable.folded > legend::after { content: '▸'; }
 fieldset.foldable.folded > :not(legend) { display: none; }
+
+/* ---------- fill the screen ---------- */
+[data-fill="on"] body.on-remote { height: 100dvh; box-sizing: border-box; }
+[data-fill="on"] body.on-remote main { display: flex; flex-direction: column; }
+[data-fill="on"] body.on-remote :is(.window, main, #remote, #buttons) { min-height: 0; }
+[data-fill="on"] #remote:not([hidden]) { flex: 1; display: flex; flex-direction: column; }
+[data-fill="on"] #buttons { flex: 1; grid-auto-rows: 1fr; align-items: stretch; }
+[data-fill="on"] #buttons bed-pair { align-self: center; }

@@ -37,6 +37,7 @@ function applyLook(s) {
   root.dataset.icons = s.showIcons ? 'on' : 'off';
   root.dataset.iconpos = s.iconPos;
   root.dataset.align = s.align;
+  root.dataset.fill = s.fill ? 'on' : 'off';
   root.style.setProperty('--scale', s.scale);
   for (const el of document.querySelectorAll('body > .window [data-label], body > .stop [data-label], body > .nav [data-label]'))
     el.textContent = theme.labels[el.dataset.label] ?? DEFAULT_LABELS[el.dataset.label];
@@ -324,6 +325,7 @@ function renderSettings(s) {
   renderCustomGrid(s);
   $('#style-locked').hidden = theme.style !== 'theme';
   $('#set-icons').checked = s.showIcons;
+  $('#set-fill').checked = s.fill;
   renderThemeGrid(s);
   $('#set-scale').value = s.scale;
   $('#scale-val').textContent = Math.round(s.scale * 100) + '%';
@@ -470,6 +472,7 @@ $('#pk-none').addEventListener('click', () => setIcon(''));
 
 
 $('#set-icons').addEventListener('change', e => settings.set({ showIcons: e.target.checked }));
+$('#set-fill').addEventListener('change', e => settings.set({ fill: e.target.checked }));
 $('#set-iconpos').addEventListener('change', e => settings.set({ iconPos: e.target.value }));
 $('#set-align').addEventListener('change', e => settings.set({ align: e.target.value }));
 document.querySelectorAll('input[name=layout]').forEach(r => r.addEventListener('change', () => { link.stop(); settings.set({ layout: r.value }); }));
@@ -608,18 +611,7 @@ $('#remember-status').textContent = !navigator.bluetooth ? 'No Bluetooth in this
   ? 'This Chrome remembers your bed, so the app can reconnect on its own when it opens.'
   : 'This Chrome forgets your bed when the app closes, so you pick it once per launch. See below to fix that.';
 
-// ---------- TEMPORARY: Stop tester (Debug tab). Delete once we know how to interrupt a preset. ----------
-function renderStopTester(s) {
-  const M = BedLink.STOP_METHODS;
-  $('#st-rows').innerHTML = Object.entries(M).map(([k, m]) => `<div class="st-row"><span>${m.label}</span>
-    <button class="mini st-try" data-m="${k}">Try</button><button class="mini st-use ${s.stopMethod === k ? 'on' : ''}" data-m="${k}">${s.stopMethod === k ? 'In use' : 'Use'}</button></div>`).join('');
-  $('#st-rows').querySelectorAll('.st-try').forEach(b => b.addEventListener('click', () => link.tryStop(b.dataset.m)));
-  $('#st-rows').querySelectorAll('.st-use').forEach(b => b.addEventListener('click', () => settings.set({ stopMethod: b.dataset.m })));
-}
-$('#st-zg').addEventListener('click', () => link.preset('debug', byId['zero-g'].code));
-$('#st-flat').addEventListener('click', () => link.preset('debug', byId.flat.code));
-
-function renderAll(s) { renderStopTester(s); applyLook(s); renderRemote(s); renderSettings(s); }
+function renderAll(s) { applyLook(s); renderRemote(s); renderSettings(s); }
 settings.subscribe(renderAll);
 renderAll(settings.get());
 

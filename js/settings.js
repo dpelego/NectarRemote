@@ -7,6 +7,7 @@ export const DEFAULTS = {
   theme: 'dark',
   buttonStyle: 'auto',   // 'auto' = the theme's default style
   showIcons: true,
+  fill: false,           // remote buttons stretch to fill the screen
   iconPos: 'top',
   align: 'auto',         // 'auto' (style decides) | 'left' | 'center' | 'right'        // 'top' | 'left' | 'right' | 'bottom' (themes with selectable button styles)
   layout: 'buttons',     // 'buttons' | 'rocker' | 'slider' for movement controls

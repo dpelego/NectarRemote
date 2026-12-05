@@ -7,7 +7,8 @@ export const DEFAULTS = {
   theme: 'dark',
   buttonStyle: 'auto',   // 'auto' = the theme's default style
   showIcons: true,
-  iconPos: 'top',        // 'top' | 'left' | 'right' | 'bottom' (themes with selectable button styles)
+  iconPos: 'top',
+  align: 'auto',         // 'auto' (style decides) | 'left' | 'center' | 'right'        // 'top' | 'left' | 'right' | 'bottom' (themes with selectable button styles)
   layout: 'buttons',     // 'buttons' | 'rocker' | 'slider' for movement controls
   labels: {},            // custom button labels by id
   icons: {},             // custom icons by id ('' = no icon)

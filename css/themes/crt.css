@@ -10,7 +10,7 @@
   .titlebar { font-weight: 400; } .titlebar::before { content: 'root@bed:~$ '; color: #1f9e3f; }
   .connbar { background: transparent; border: 0; } .connbar .status::before { content: '> '; } .connbar .status::after { content: '█'; animation: crtblink 1s steps(1) infinite; }
   .btn .ico { display: none; }
-  .btn { background: transparent; color: #33ff66; font-weight: 400; font-size: 1.05rem; flex-direction: row; justify-content: flex-start; min-height: 2.6rem; padding: .2rem .4rem; white-space: nowrap; }
+  .btn { background: transparent; color: #33ff66; font-weight: 400; font-size: 1.05rem; flex-direction: row; justify-content: flex-start; min-height: 2.6rem; padding: .2rem .4rem; text-align: left; }
   .btn::before { content: '[ '; white-space: pre; } .btn::after { content: ' ]'; white-space: pre; }
   .btn.preset { color: #a6ffbe; }
   .btn:active, .btn.active { background: #33ff66; color: #000; text-shadow: none; }

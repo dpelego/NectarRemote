@@ -203,3 +203,34 @@ debug-log { display: block; height: 16rem; overflow: auto; background: var(--inp
 .mf-table td small { color: var(--muted); }
 .mf-table select { min-width: 0 !important; }
 #ed-save { width: 100%; }
+
+/* ---------- large sizes: nothing may push the page wider than the screen ---------- */
+html, body { max-width: 100%; }
+fieldset { min-width: 0; }                                   /* fieldsets default to "as wide as their content" */
+.grid > *, .settings-page, .card-text, .row-edit, .tname { min-width: 0; }
+.btn, .card-text, .row-edit, .tname, .modal { overflow-wrap: anywhere; }
+label { flex-wrap: wrap; }
+select, input:not([type=checkbox]):not([type=range]):not([type=radio]), textarea { min-width: min(8rem, 100%); max-width: 100%; }
+.radio-cards, .radio-cards.three { grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr)); }
+.mf-table { table-layout: fixed; } .mf-table td:first-child { width: 45%; word-break: break-all; }
+.mf-table select { width: 100%; }
+.connbar .status { min-width: 0; overflow-wrap: anywhere; }
+.pair-rocker .rk-face { width: min(7rem, 100%); }
+.pair-slider .sl-track { width: min(4.6rem, 100%); }
+.titlebar { flex-wrap: wrap; min-width: 0; }
+
+/* ---------- button content alignment (selectable-style themes) ---------- */
+[data-btnstyle]:not([data-btnstyle="theme"])[data-align="left"] .btn   { align-items: flex-start; text-align: left; }
+[data-btnstyle]:not([data-btnstyle="theme"])[data-align="center"] .btn { align-items: center; text-align: center; }
+[data-btnstyle]:not([data-btnstyle="theme"])[data-align="right"] .btn  { align-items: flex-end; text-align: right; }
+/* icon beside the label → the row runs horizontally, so align along it instead */
+[data-btnstyle]:not([data-btnstyle="theme"])[data-iconpos="left"][data-align="left"] .btn,
+[data-btnstyle]:not([data-btnstyle="theme"])[data-iconpos="right"][data-align="right"] .btn { justify-content: flex-start; align-items: center; }
+[data-btnstyle]:not([data-btnstyle="theme"])[data-iconpos="left"][data-align="center"] .btn,
+[data-btnstyle]:not([data-btnstyle="theme"])[data-iconpos="right"][data-align="center"] .btn { justify-content: center; align-items: center; }
+[data-btnstyle]:not([data-btnstyle="theme"])[data-iconpos="left"][data-align="right"] .btn,
+[data-btnstyle]:not([data-btnstyle="theme"])[data-iconpos="right"][data-align="left"] .btn { justify-content: flex-end; align-items: center; }
+
+/* not connected: make it obvious */
+body:not(.is-connected) .connbar .status { color: var(--warn); font-weight: 600; }
+body:not(.is-connected) .connbar .status::before { content: '● '; }

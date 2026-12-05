@@ -18,7 +18,7 @@
 
 @scope ([data-btnstyle="circle"]) to ([data-btnstyle]) {
   .grid { justify-items: center; }
-  .btn { width: 7.4rem; height: 7.4rem; min-height: 0; border-radius: 50%; font-size: .95rem; padding: .5rem; }
+  .btn { width: min(7.4rem, 100%); height: auto; aspect-ratio: 1; min-height: 0; border-radius: 50%; font-size: .95rem; padding: .5rem; }
 }
 
 @scope ([data-btnstyle="card"]) to ([data-btnstyle]) {
@@ -102,7 +102,7 @@
 
 @scope ([data-btnstyle="typewriter"]) to ([data-btnstyle]) {
   .grid { justify-items: center; row-gap: 1.2rem; }
-  .btn { width: 6.4rem; height: 6.4rem; min-height: 0; border-radius: 50%; padding: .6rem; font-family: "Special Elite", "Courier New", monospace; font-size: .85rem; font-weight: 400;
+  .btn { width: min(6.4rem, 100%); height: auto; aspect-ratio: 1; min-height: 0; border-radius: 50%; padding: .6rem; font-family: "Special Elite", "Courier New", monospace; font-size: .85rem; font-weight: 400;
     background: radial-gradient(circle, #1b1b1b 57%, #c9c9c9 59%, #f2f2f2 65%, #8a8a8a 71%); color: #f2ead8; box-shadow: 0 12px 0 -5px #555, 0 14px 10px rgba(0,0,0,.35); }
   .btn.preset { background: radial-gradient(circle, #5a1d1d 57%, #c9c9c9 59%, #f2f2f2 65%, #8a8a8a 71%); }
   .btn:active, .btn.active { transform: translateY(6px); box-shadow: 0 5px 0 -5px #555; }

@@ -27,6 +27,7 @@ export class BedLink extends EventTarget {
 
   log(msg, level = 'info') { this.dispatchEvent(new CustomEvent('log', { detail: { msg, level, t: new Date() } })); }
   status(text) { this.dispatchEvent(new CustomEvent('status', { detail: text })); }
+  _need(retry, id) { this.dispatchEvent(new CustomEvent('need-connection', { detail: { retry, id } })); }
   _setActive(a) { this.active = a; this.dispatchEvent(new CustomEvent('motion', { detail: a })); }
 
   // ---------- connecting ----------
@@ -76,7 +77,7 @@ export class BedLink extends EventTarget {
       this._halt();
       this.status('Disconnected');
       this.log('Bed disconnected', 'warn');
-      this._maybeReconnect();
+      if (this.autoReconnect) this._maybeReconnect(); else if (!this._manual) this.dispatchEvent(new CustomEvent('lost'));
     }, { once: true });
 
     for (let attempt = 1; attempt <= tries; attempt++) {
@@ -108,6 +109,7 @@ export class BedLink extends EventTarget {
       if (await this._connectDevice(this.device, 1)) break;
     }
     this._reconnecting = false;
+    if (!this.char && !this._manual) this.dispatchEvent(new CustomEvent('lost'));
   }
 
   async disconnect() {
@@ -155,7 +157,7 @@ export class BedLink extends EventTarget {
 
   // Start a movement that runs until stop() or the safety cut-off.
   start(id, code) {
-    if (!this.connected) { this.status('Connect first'); return; }
+    if (!this.connected) { this._need(() => this.start(id, code), id); return; }
     this._halt();
     this._setActive({ id, kind: 'move' });
     this._stream(frame(code));
@@ -175,7 +177,7 @@ export class BedLink extends EventTarget {
 
   // One-shot preset: stream 500 ms like the official app, then the base finishes the move itself.
   async preset(id, code) {
-    if (!this.connected) { this.status('Connect first'); return; }
+    if (!this.connected) { this._need(() => this.preset(id, code), id); return; }
     this._halt();
     this._setActive({ id, kind: 'preset' });
     const token = this.streamToken + 1;
@@ -189,7 +191,7 @@ export class BedLink extends EventTarget {
 
   // Stream a command for 500 ms then stop, without counting as movement (used for saving positions).
   async burst(code) {
-    if (!this.connected) { this.status('Connect first'); return false; }
+    if (!this.connected) { this._need(null, 'save'); return false; }
     this._halt();
     this._stream(frame(code));
     await sleep(PRESET_MS);
@@ -199,7 +201,7 @@ export class BedLink extends EventTarget {
   }
 
   async raw(bytes) {
-    if (!this.connected) { this.status('Connect first'); return; }
+    if (!this.connected) { this._need(() => this.raw(bytes), 'raw'); return; }
     await this._write(bytes);
   }
 }

@@ -36,6 +36,7 @@ function applyLook(s) {
   root.dataset.btnstyle = effectiveStyle(theme, s);
   root.dataset.icons = s.showIcons ? 'on' : 'off';
   root.dataset.iconpos = s.iconPos;
+  root.dataset.align = s.align;
   root.style.setProperty('--scale', s.scale);
   for (const el of document.querySelectorAll('body > .window [data-label], body > .stop [data-label], body > .nav [data-label]'))
     el.textContent = theme.labels[el.dataset.label] ?? DEFAULT_LABELS[el.dataset.label];
@@ -164,6 +165,31 @@ $('#stop').addEventListener('click', () => {
   if (settings.get().vibrate) navigator.vibrate?.([40, 40, 40]);
   link.stop();
 });
+// ---------- connection dialogs ----------
+let connDialogOpen = false;
+link.addEventListener('need-connection', async e => {
+  if (connDialogOpen) return;
+  connDialogOpen = true;
+  const { retry, id } = e.detail;
+  const b = byId[id], name = b ? labelOf(settings.get(), b) : null;
+  const runAfter = retry && b && (b.kind === 'preset' || settings.get().moveMode === 'toggle');
+  const go = await ask({
+    title: 'Not connected to the bed',
+    body: runAfter ? `Connect now and ${name} will run straight after.` : 'Connect to the bed, then try again.',
+    buttons: [{ label: runAfter ? `Connect and run ${name}` : 'Connect', value: true, kind: 'primary' }, { label: 'Cancel', value: false }],
+  });
+  connDialogOpen = false;
+  if (go && await link.connect() && runAfter) retry();
+});
+link.addEventListener('lost', async () => {
+  if (connDialogOpen) return;
+  connDialogOpen = true;
+  const go = await ask({ title: 'Lost the connection', body: 'The bed stopped responding and reconnecting didn\'t work. It may be out of range or powered off.',
+    buttons: [{ label: 'Reconnect', value: true, kind: 'primary' }, { label: 'Not now', value: false }] });
+  connDialogOpen = false;
+  if (go) link.connect();
+});
+
 // motion state → lit button / rocker tilt / slider position + STOP visibility
 link.addEventListener('motion', e => syncMotion(e.detail));
 $('#connect').addEventListener('click', () => link.connected ? link.disconnect() : link.connect());
@@ -263,6 +289,8 @@ function renderSettings(s) {
   const locked = theme.style === 'theme';
   $('#style-grid').hidden = locked;
   $('#iconpos-row').hidden = locked;
+  $('#align-row').hidden = locked;
+  $('#set-align').value = s.align;
   const themePos = theme.custom?.iconPos;
   $('#set-iconpos').value = themePos || s.iconPos;
   $('#set-iconpos').disabled = !!themePos;
@@ -367,6 +395,7 @@ $('#pk-none').addEventListener('click', () => setIcon(''));
 
 $('#set-icons').addEventListener('change', e => settings.set({ showIcons: e.target.checked }));
 $('#set-iconpos').addEventListener('change', e => settings.set({ iconPos: e.target.value }));
+$('#set-align').addEventListener('change', e => settings.set({ align: e.target.value }));
 document.querySelectorAll('input[name=layout]').forEach(r => r.addEventListener('change', () => { link.stop(); settings.set({ layout: r.value }); }));
 $('#set-scale').addEventListener('input', e => settings.set({ scale: Number(e.target.value) }));
 $('#set-vibrate').addEventListener('change', e => settings.set({ vibrate: e.target.checked }));

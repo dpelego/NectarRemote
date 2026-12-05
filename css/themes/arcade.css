@@ -8,7 +8,7 @@
     box-shadow: 0 0 22px rgba(255,170,40,.6); text-shadow: 2px 2px 0 #fff4c2; }
   .connbar { background: transparent; border: 0; justify-content: center; font-family: "Press Start 2P", monospace; font-size: .55rem; }
   .grid { row-gap: 1.4rem; justify-items: center; }
-  .btn { width: 6.6rem; height: 6.6rem; min-height: 0; border-radius: 50%; font-weight: 400; font-size: .7rem; padding: .4rem; text-shadow: 1px 1px 0 rgba(0,0,0,.5);
+  .btn { width: min(6.6rem, 100%); height: auto; aspect-ratio: 1; min-height: 0; border-radius: 50%; font-weight: 400; font-size: .7rem; padding: .4rem; text-shadow: 1px 1px 0 rgba(0,0,0,.5);
     background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.55), transparent 42%), var(--c, #2c7be5);
     box-shadow: 0 7px 0 rgba(0,0,0,.55), 0 0 0 6px #222, 0 0 0 8px #555; }
   .btn[data-id^="foot"] { --c: #19a974; } .btn[data-id^="both"] { --c: #8a4be0; } .btn.preset { --c: #ffb400; color: #2a1a00; text-shadow: none; }

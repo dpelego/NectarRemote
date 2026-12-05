@@ -297,9 +297,12 @@ const saveFolds = () => localStorage.setItem(foldKey, JSON.stringify(folds));
 document.querySelectorAll('.settings-page').forEach(page => {
   for (const h of [...page.querySelectorAll(':scope > h3')]) {
     const key = page.dataset.page + ':' + h.textContent.trim();
-    const d = document.createElement('details'); d.className = 'fold'; d.open = folds[key] !== false;
+    const d = document.createElement('details'); d.className = 'fold'; d.open = folds[key] === true;   // closed until opened once
     const sum = document.createElement('summary');
     h.before(d); sum.appendChild(h); d.appendChild(sum);
+    const tag = document.createElement('small'); tag.className = 'fold-tag'; tag.textContent = h.dataset.tag || '';
+    if (h.id) tag.id = h.id + '-text';
+    sum.appendChild(tag);
     while (d.nextSibling && !(d.nextSibling.nodeType === 1 && d.nextSibling.matches('h3, details.fold'))) d.appendChild(d.nextSibling);
     d.addEventListener('toggle', () => { folds[key] = d.open; saveFolds(); if (d.open && page.dataset.page === 'appearance') requestAnimationFrame(fitPreviews); });
   }
@@ -389,6 +392,9 @@ function renderStyleGrid(s, theme) {
     grid.dataset.theme = theme.id;
   }
   grid.querySelectorAll('.style-tile').forEach(t => t.classList.toggle('current', t.dataset.style === current));
+  const styleName = BUTTON_STYLES.find(b => b.id === current)?.name;
+  $('#tag-style-text').textContent = theme.style === 'theme' ? 'Set by the theme' : `Current: ${styleName || current}`;
+  $('#tag-theme-text').textContent = `Current: ${theme.name}`;
 }
 
 async function pickStyle(styleId) {

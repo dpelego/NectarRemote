@@ -62,11 +62,11 @@
 
     <div class="settings-page" data-page="appearance" hidden>
       <h2><button class="back" aria-label="Back">‹</button> Appearance</h2>
-      <h3>Theme</h3>
+      <h3 id="tag-theme" data-tag="">Theme</h3>
       <div id="theme-grid" class="theme-grid"></div>
-      <h3>Your themes</h3>
+      <h3 data-tag="Your own colors and wallpaper">Your themes</h3>
       <div id="custom-grid" class="theme-grid"></div>
-      <h3>Controls</h3>
+      <h3 data-tag="Buttons, rockers or sliders · icons · size · fill the screen">Controls</h3>
       <fieldset>
         <div class="radio-cards three">
           <label class="radio-card"><input type="radio" name="layout" value="buttons"><span><b>Buttons</b><small>Up and down buttons</small></span></label>
@@ -85,7 +85,7 @@
         <label>Size <span id="scale-val"></span>
           <input id="set-scale" type="range" min="0.8" max="1.6" step="0.05"></label>
       </fieldset>
-      <h3>Button style</h3>
+      <h3 id="tag-style" data-tag="">Button style</h3>
       <p class="hint" id="style-locked" hidden>This theme draws its own buttons. Pick Dark, Light, Synthwave or Frosted glass to choose a button style.</p>
       <div id="style-grid" class="style-grid"></div>
     </div>
@@ -116,19 +116,19 @@
 
     <div class="settings-page" data-page="pair" hidden>
       <h2><button class="back" aria-label="Back">‹</button> Beds &amp; connection</h2>
-      <h3>Your beds</h3>
+      <h3 data-tag="Names, switching, adding a bed">Your beds</h3>
       <fieldset>
         <div id="bed-list"></div>
         <button id="pick" class="pbtn">Add a bed</button>
         <p class="hint">Names are only saved on this phone. Adding a bed opens Chrome's list of nearby beds; a bed that another app or phone is connected to won't show up there until it disconnects.</p>
       </fieldset>
-      <h3>Connection</h3>
+      <h3 data-tag="Auto-connect and reconnect">Connection</h3>
       <fieldset>
         <label class="check"><input id="set-autoconnect" type="checkbox"> Connect automatically when the app opens</label>
         <label class="check"><input id="set-autoreconnect" type="checkbox"> Reconnect by itself if the connection drops</label>
         <p class="hint" id="remember-status"></p>
       </fieldset>
-      <h3>Pair a bed</h3>
+      <h3 data-tag="First-time setup for a new phone or bed">Pair a bed</h3>
       <fieldset>
         <p class="hint">Do this once per phone and bed, for example your wife's phone with her bed. Each base only talks to phones that are paired (bonded) with it, which is why your bed refused to connect at first.</p>
         <ol class="hint native-only">

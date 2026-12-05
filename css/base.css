@@ -148,7 +148,7 @@ debug-log { display: block; height: 16rem; overflow: auto; background: var(--inp
 /* ---------- button style gallery ---------- */
 .style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(140px, calc(50% - .5rem)), 1fr)); gap: .8rem; margin-bottom: 1rem; }
 .style-tile { display: flex; flex-direction: column; gap: .3rem; cursor: pointer; }
-.style-demo { background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: .6rem; overflow: hidden; height: 7.2rem; }
+.style-demo { background: var(--bg); border: 2px solid var(--border); border-radius: 12px; padding: .6rem; overflow: hidden; height: 6rem; display: flex; flex-direction: column; justify-content: center; }
 .style-demo .grid { gap: .4rem; zoom: .62; }
 .style-demo .btn { min-height: 5rem; }
 .style-tile.current .style-demo { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); }
@@ -268,3 +268,6 @@ fieldset.foldable.folded > :not(legend) { display: none; }
 [data-native] .web-only { display: none !important; }
 :root:not([data-native]) .native-only { display: none !important; }
 a.card { color: inherit; text-decoration: none; }
+details.fold > summary h3 { margin-bottom: .15rem; }
+.fold-tag { display: block; color: var(--muted); font-size: .8rem; margin-bottom: .8rem; }
+details.fold[open] > summary .fold-tag { display: none; }
